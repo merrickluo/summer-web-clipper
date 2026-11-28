@@ -7,7 +7,7 @@ on:
   workflow_call:
 
 jobs:
-  package:
+  checks:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,10 +22,26 @@ jobs:
       - name: install
         run: npm ci
 
-      - name: typecheck & test
-        run: |
-          npx tsc --noEmit
-          npm test -- --runInBand
+      - name: typecheck
+        run: npx tsc --noEmit
+
+      - name: test
+        run: npm test -- --runInBand
+
+  package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: install
+        run: npm ci
 
       - name: build & package
         run: |
