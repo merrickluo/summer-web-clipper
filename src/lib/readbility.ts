@@ -4,7 +4,6 @@ import { normalizeLanguage, pickLanguage } from "./language";
 export interface Doc {
   title: string;
   byline: string;
-  content: string;
   textContent: string;
   length: number;
   excerpt: string;
@@ -21,7 +20,6 @@ export interface Doc {
 interface ParsedDoc {
   title?: string | null;
   byline?: string | null;
-  content?: string | null;
   textContent?: string | null;
   length?: number | null;
   excerpt?: string | null;
@@ -43,7 +41,6 @@ export const normalizeDoc = (
 ): Doc => ({
   title: orEmpty(parsed.title),
   byline: orEmpty(parsed.byline),
-  content: orEmpty(parsed.content),
   textContent: orEmpty(parsed.textContent),
   length: parsed.length ?? 0,
   excerpt: orEmpty(parsed.excerpt),
@@ -102,7 +99,6 @@ const getYoutubeTranscript = async (): Promise<Doc> => {
     language: "en",
     textContent,
     byline: "",
-    content: "",
     excerpt: "",
     siteName: "",
     length: textContent.length,

@@ -5,7 +5,6 @@ const URL = "https://example.com/article";
 const emptyFields = {
   title: "",
   byline: "",
-  content: "",
   textContent: "",
   excerpt: "",
   siteName: "",
@@ -14,7 +13,6 @@ const emptyFields = {
 const nullFields = {
   title: null,
   byline: null,
-  content: null,
   textContent: null,
   excerpt: null,
   siteName: null,
@@ -23,7 +21,6 @@ const nullFields = {
 const undefinedFields = {
   title: undefined,
   byline: undefined,
-  content: undefined,
   textContent: undefined,
   excerpt: undefined,
   siteName: undefined,
@@ -34,7 +31,6 @@ describe("normalizeDoc", () => {
     const parsed = {
       title: "A title",
       byline: "A byline",
-      content: "<p>Some content</p>",
       textContent: "Some content",
       length: 12,
       excerpt: "An excerpt",
@@ -69,6 +65,14 @@ describe("normalizeDoc", () => {
       readable: true,
       language: "de",
     });
+  });
+
+  test("drops a raw content field", () => {
+    const parsed = { title: "A title", content: "<p>x</p>" };
+
+    const doc = normalizeDoc(parsed, URL, true, "en");
+
+    expect(doc).not.toHaveProperty("content");
   });
 
   test("treats missing fields as empty", () => {

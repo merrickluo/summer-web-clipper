@@ -1,6 +1,5 @@
 export interface ContentMessage {
-  action: "parse_document" | "open_url" | "toggle_overlay";
-  payload?: any;
+  action: "toggle_overlay";
 }
 
 // Firefox exposes its extension API on `browser`; @types/chrome does not declare it.
@@ -22,22 +21,12 @@ type MessageListener = (
   sendResponse: (r: MessageResponse) => void
 ) => void;
 
-type Message =
-  | { to: "current_tab"; message: ContentMessage }
-  | { to: "background"; message: BackgroundMessage };
+type Message = { to: "background"; message: BackgroundMessage };
 
 export const sendMessage = async (target: Message): Promise<any> => {
-  let resp: MessageResponse;
-
-  switch (target.to) {
-    case "current_tab":
-      const tab = await getCurrentTab();
-      resp = await chrome.tabs.sendMessage(tab.id!, target.message);
-      break;
-    case "background":
-      resp = await chrome.runtime.sendMessage(target.message);
-      break;
-  }
+  const resp: MessageResponse = await chrome.runtime.sendMessage(
+    target.message
+  );
 
   // most of message function here are used for react-query
   // and it requires the function to throw, convert callback
@@ -59,16 +48,6 @@ export const localStorageGet = () => {
 
 export const localStorageSet = (data: any) => {
   return chrome.storage.local.set(data);
-};
-
-// only main frame, current tab
-export const injectContentScript = async () => {
-  const tab = await getCurrentTab();
-
-  return await chrome.scripting.executeScript({
-    target: { tabId: tab.id! },
-    files: ["dist/content.js"],
-  });
 };
 
 export type InjectionOutcome = "toggled" | "injected";
@@ -93,15 +72,6 @@ export const toggleOrInjectContent = async (
 
 export const openNewTab = (url: string) => {
   chrome.tabs.create({ url });
-};
-
-const getCurrentTab = async () => {
-  const [tab] = await chrome.tabs.query({
-    active: true,
-    lastFocusedWindow: true,
-  });
-
-  return tab;
 };
 
 const isFirefox = () => {
