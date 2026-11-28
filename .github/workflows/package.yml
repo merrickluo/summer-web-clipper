@@ -1,4 +1,4 @@
-name: Package for browsers
+name: Verify
 
 on:
   push:
