@@ -1,13 +1,33 @@
-name: Package for browsers
+name: Verify
 
 on:
   push:
     branches: ["main"]
   pull_request:
-    branches: ["main"]
   workflow_call:
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: install
+        run: npm ci
+
+      - name: typecheck
+        run: npx tsc --noEmit
+
+      - name: test
+        run: npm test -- --runInBand
+
   package:
     runs-on: ubuntu-latest
 
@@ -20,10 +40,12 @@ jobs:
           node-version: 24.x
           cache: npm
 
+      - name: install
+        run: npm ci
+
       - name: build & package
         run: |
           export FIREFOX_ADDON_ID=$(echo -n ${FIREFOX_ADDON_ID})
-          npm ci
           npm run package
         env:
           FIREFOX_ADDON_ID: ${{ secrets.FIREFOX_ADDON_ID }}
