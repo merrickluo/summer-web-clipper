@@ -15,12 +15,12 @@ const init = () => {
 
   const RE_YOUTUBE =
     /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
-  const isYoutube = window.location.href.match(RE_YOUTUBE);
+  const isYoutube = RE_YOUTUBE.test(window.location.href);
 
   addMessageListener((msg: ContentMessage, _, respond) => {
     switch (msg.action) {
       case "parse_document":
-        parseDocument(Boolean(isYoutube)).then((doc) => {
+        parseDocument(isYoutube).then((doc) => {
           respond({ type: "success", payload: doc });
         });
         return true;

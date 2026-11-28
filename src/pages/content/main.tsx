@@ -11,8 +11,8 @@ const RE_YOUTUBE =
   /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
 
 const fetchDoc = async (): Promise<Doc> => {
-  const isYoutube = window.location.href.match(RE_YOUTUBE);
-  return parseDocument(Boolean(isYoutube));
+  const isYoutube = RE_YOUTUBE.test(window.location.href);
+  return parseDocument(isYoutube);
 };
 
 const fetchSummary = async (doc: Doc | undefined) => {
