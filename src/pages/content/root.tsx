@@ -5,7 +5,8 @@ import { AiOutlineClose } from "react-icons/ai";
 import Header from "@components/header";
 import Overlay from "@components/overlay";
 import type { Doc } from "@lib/readbility";
-import { refreshDocumentIfUrlChanged } from "@lib/overlay-refresh";
+import { createDocumentRefresher } from "@lib/overlay-refresh";
+import { watchUrlChanges } from "@lib/url-watcher";
 import Main from "./main";
 
 const queryClient = new QueryClient({
@@ -20,6 +21,15 @@ const queryClient = new QueryClient({
 const Root = () => {
   const [hidden, setHidden] = useState(false);
   const firstRender = useRef(true);
+  const refreshDocument = useMemo(
+    () =>
+      createDocumentRefresher(
+        queryClient,
+        () => queryClient.getQueryData<Doc>(["doc"])?.url,
+        () => window.location.href,
+      ),
+    [],
+  );
 
   useEffect(() => {
     const toggleOverlay = () => setHidden((current) => !current);
@@ -40,12 +50,21 @@ const Root = () => {
       return;
     }
 
-    void refreshDocumentIfUrlChanged(
-      queryClient,
-      queryClient.getQueryData<Doc>(["doc"])?.url,
-      window.location.href,
-    );
-  }, [hidden]);
+    void refreshDocument();
+  }, [hidden, refreshDocument]);
+
+  useEffect(() => {
+    if (hidden) {
+      return;
+    }
+
+    return watchUrlChanges({
+      readUrl: () => window.location.href,
+      onUrlChange: () => {
+        void refreshDocument();
+      },
+    });
+  }, [hidden, refreshDocument]);
 
   const closeOverlayAction = useMemo(
     () => (
