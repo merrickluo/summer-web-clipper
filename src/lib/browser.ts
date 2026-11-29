@@ -21,12 +21,10 @@ type MessageListener = (
   sendResponse: (r: MessageResponse) => void
 ) => void;
 
-type Message = { to: "background"; message: BackgroundMessage };
-
-export const sendMessage = async (target: Message): Promise<any> => {
-  const resp: MessageResponse = await chrome.runtime.sendMessage(
-    target.message
-  );
+export const sendMessage = async (
+  message: BackgroundMessage
+): Promise<any> => {
+  const resp: MessageResponse = await chrome.runtime.sendMessage(message);
 
   // most of message function here are used for react-query
   // and it requires the function to throw, convert callback

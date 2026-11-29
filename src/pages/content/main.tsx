@@ -21,11 +21,8 @@ const fetchSummary = async (doc: Doc | undefined) => {
   }
 
   return await sendMessage({
-    to: "background",
-    message: {
-      action: "summarize",
-      payload: doc,
-    },
+    action: "summarize",
+    payload: doc,
   });
 };
 
@@ -37,14 +34,11 @@ interface ExportParams {
 
 const doExport = async ({ exporterId, doc, summary }: ExportParams) => {
   return await sendMessage({
-    to: "background",
-    message: {
-      action: "export",
-      payload: {
-        exporterId,
-        doc: doc,
-        summary: summary,
-      },
+    action: "export",
+    payload: {
+      exporterId,
+      doc: doc,
+      summary: summary,
     },
   });
 };
