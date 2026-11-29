@@ -11,7 +11,6 @@ import OrgModeExporter from "@lib/exporters/orgmode";
 import ClaudeSummarizer from "@lib/summarizers/claude";
 import GeminiSummarizer from "@lib/summarizers/gemini";
 import OpenAISummarizer from "@lib/summarizers/openai";
-import { fetchYoutubeTranscript } from "@lib/youtube";
 
 const availableSummarizers = [
   ClaudeSummarizer,
@@ -72,9 +71,6 @@ const handleMessageAsync = async (
           doc: msg.payload.doc,
           summary: msg.payload.summary,
         });
-        break;
-      case "fetch_youtube_transcript":
-        payload = await fetchYoutubeTranscript(msg.payload);
         break;
     }
 

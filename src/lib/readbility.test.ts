@@ -1,4 +1,4 @@
-import { normalizeDoc } from "./readbility";
+import { normalizeDoc, youtubeDoc } from "./readbility";
 
 const URL = "https://example.com/article";
 
@@ -83,5 +83,36 @@ describe("normalizeDoc", () => {
       readable: false,
       language: "es",
     });
+  });
+});
+
+describe("youtubeDoc", () => {
+  const transcript = {
+    transcript: [{ text: "hello" }, { text: "world" }],
+    metadata: { title: "A video", language: "de" },
+  };
+
+  test("joins the segments and keeps the detected language", () => {
+    expect(youtubeDoc(transcript, URL, "tab title")).toEqual({
+      ...emptyFields,
+      url: URL,
+      readable: true,
+      youtube: true,
+      title: "A video",
+      language: "de",
+      textContent: "hello world",
+      length: 11,
+    });
+  });
+
+  test("falls back to the tab title and en without metadata", () => {
+    const doc = youtubeDoc(
+      { transcript: [{ text: "hi" }], metadata: { title: "", language: "" } },
+      URL,
+      "tab title",
+    );
+
+    expect(doc.title).toBe("tab title");
+    expect(doc.language).toBe("en");
   });
 });

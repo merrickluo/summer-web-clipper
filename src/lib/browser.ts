@@ -6,7 +6,7 @@ export interface ContentMessage {
 declare const browser: any;
 
 export interface BackgroundMessage {
-  action: "summarize" | "export" | "fetch_youtube_transcript";
+  action: "summarize" | "export";
   payload?: any;
 }
 

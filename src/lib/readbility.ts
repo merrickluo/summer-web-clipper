@@ -1,5 +1,6 @@
 import { isProbablyReaderable, Readability } from "@mozilla/readability";
 import { normalizeLanguage, pickLanguage } from "./language";
+import { fetchYoutubeTranscript, YoutubeTranscript } from "./youtube";
 
 export interface Doc {
   title: string;
@@ -26,12 +27,38 @@ interface ParsedDoc {
   siteName?: string | null;
 }
 
-interface YoutubeTranscriptResponse {
-  transcript?: Array<{ text?: string }>;
-  metadata?: { title?: string };
-}
-
 const orEmpty = (value: string | null | undefined): string => value ?? "";
+
+const emptyDoc = {
+  title: "",
+  byline: "",
+  textContent: "",
+  length: 0,
+  excerpt: "",
+  siteName: "",
+  readable: false,
+  url: "",
+  language: "en",
+};
+
+export const youtubeDoc = (
+  transcript: YoutubeTranscript,
+  url: string,
+  fallbackTitle: string,
+): Doc => {
+  const textContent = transcript.transcript.map(({ text }) => text).join(" ");
+
+  return {
+    ...emptyDoc,
+    url,
+    readable: true,
+    youtube: true,
+    title: transcript.metadata.title || fallbackTitle,
+    language: transcript.metadata.language || "en",
+    textContent,
+    length: textContent.length,
+  };
+};
 
 export const normalizeDoc = (
   parsed: ParsedDoc,
@@ -75,32 +102,9 @@ export const parseDocument = async (isYoutube: boolean): Promise<Doc> => {
   return normalizeDoc(parsedDoc, window.location.href, readable, language);
 };
 
-const getYoutubeTranscript = async (): Promise<Doc> => {
-  const response = await chrome.runtime.sendMessage({
-    action: "fetch_youtube_transcript",
-    payload: window.location.href
-  });
-
-  if (response.type === "error") {
-    throw new Error(response.payload);
-  }
-
-  const j = response.payload as YoutubeTranscriptResponse;
-  if (!j.transcript || !j.transcript.length || !j.transcript[0].text) {
-    throw new Error("invalid transcript found");
-  }
-  const textContent = j.transcript.map((s) => s.text).join(" ");
-
-  return {
-    url: window.location.href,
-    readable: true,
-    youtube: true,
-    title: j.metadata?.title ?? document.title,
-    language: "en",
-    textContent,
-    byline: "",
-    excerpt: "",
-    siteName: "",
-    length: textContent.length,
-  };
-};
+const getYoutubeTranscript = async (): Promise<Doc> =>
+  youtubeDoc(
+    await fetchYoutubeTranscript(window.location.href),
+    window.location.href,
+    document.title,
+  );
