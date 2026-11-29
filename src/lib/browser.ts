@@ -83,6 +83,10 @@ export const toggleOrInjectContent = async (
     await chrome.tabs.sendMessage(tabId, message);
     return "toggled";
   } catch (e) {
+    await chrome.scripting.insertCSS({
+      target: { tabId },
+      files: ["dist/content.css"],
+    });
     await chrome.scripting.executeScript({
       target: { tabId },
       files: ["dist/content.js"],

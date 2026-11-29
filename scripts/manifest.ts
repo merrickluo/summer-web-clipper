@@ -19,12 +19,6 @@ const manifest = {
     page: "options.html",
     open_in_tab: true,
   },
-  content_scripts: [
-    {
-      matches: ["<all_urls>"],
-      css: ["dist/content.css"],
-    },
-  ],
 };
 
 const browserSettings = {
