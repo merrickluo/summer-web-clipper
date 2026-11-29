@@ -6,16 +6,13 @@ export interface YoutubeTranscript {
 }
 
 interface YoutubePage {
-  apiKey: string;
   clientVersion: string;
   context: unknown;
-  params: string;
   title: string;
   language: string;
 }
 
 interface YoutubeConfig {
-  INNERTUBE_API_KEY?: string;
   INNERTUBE_CLIENT_VERSION?: string;
   INNERTUBE_CONTEXT?: unknown;
 }
@@ -35,8 +32,10 @@ interface PlayerResponse {
   };
 }
 
-const transcriptEndpoint = (apiKey: string) =>
-  `https://www.youtube.com/youtubei/v1/get_transcript?key=${apiKey}&prettyPrint=false`;
+const panelEndpoint =
+  "https://www.youtube.com/youtubei/v1/get_panel?prettyPrint=false";
+
+const panelId = "PAmodern_transcript_view";
 
 const matchJson = (html: string, pattern: RegExp): unknown => {
   const match = html.match(pattern);
@@ -69,7 +68,7 @@ const readConfig = (html: string): YoutubeConfig => {
   const blocks = [...html.matchAll(/ytcfg\.set\((\{.+?\})\);/gs)].map(
     (match) => match[1],
   );
-  const block = blocks.find((it) => it.includes("INNERTUBE_API_KEY"));
+  const block = blocks.find((it) => it.includes("INNERTUBE_CLIENT_VERSION"));
 
   if (!block) {
     throw new Error("YouTube page has no innertube config");
@@ -92,21 +91,6 @@ const readLanguage = (player: PlayerResponse | undefined): string => {
   );
 };
 
-const readParams = (html: string): string => {
-  const initialData = matchJson(
-    html,
-    /ytInitialData\s*=\s*(\{.+?\});\s*(?:var|<\/script>)/s,
-  );
-  const endpoint = collect(initialData, "getTranscriptEndpoint")[0];
-  const params = endpoint?.params;
-
-  if (typeof params !== "string" || !params) {
-    throw new Error("YouTube page has no transcript panel");
-  }
-
-  return params;
-};
-
 export const parseYoutubePage = (html: string): YoutubePage => {
   const config = readConfig(html);
   const player = matchJson(
@@ -114,54 +98,61 @@ export const parseYoutubePage = (html: string): YoutubePage => {
     /ytInitialPlayerResponse\s*=\s*(\{.+?\});\s*(?:var|<\/script>)/s,
   ) as PlayerResponse | undefined;
 
-  if (!config.INNERTUBE_API_KEY || !config.INNERTUBE_CLIENT_VERSION) {
+  if (!config.INNERTUBE_CLIENT_VERSION) {
     throw new Error("YouTube page has no innertube config");
   }
 
   return {
-    apiKey: config.INNERTUBE_API_KEY,
     clientVersion: config.INNERTUBE_CLIENT_VERSION,
     context: config.INNERTUBE_CONTEXT,
-    params: readParams(html),
     title: player?.videoDetails?.title ?? "",
     language: readLanguage(player),
   };
 };
 
-const readSegmentText = (segment: any): string =>
-  segment?.snippet?.runs?.map((run: any) => run?.text ?? "").join("") ??
-  segment?.snippet?.simpleText ??
-  "";
+const videoIdPattern =
+  /(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
 
-const readContinuation = (response: unknown): string | undefined => {
-  for (const group of collect(response, "continuations")) {
-    for (const entry of Array.isArray(group) ? group : [group]) {
-      const token =
-        entry?.nextContinuationData?.continuation ??
-        entry?.reloadContinuationData?.continuation ??
-        entry?.continuationCommand?.token;
+export const parseVideoId = (url: string): string | undefined =>
+  url.match(videoIdPattern)?.[1];
 
-      if (typeof token === "string" && token) {
-        return token;
-      }
-    }
+const varint = (value: number): number[] => {
+  const bytes: number[] = [];
+
+  while (value > 0x7f) {
+    bytes.push((value & 0x7f) | 0x80);
+    value >>>= 7;
   }
+  bytes.push(value);
 
-  return undefined;
+  return bytes;
 };
 
-export const parseTranscript = (
-  response: unknown,
-): { texts: string[]; continuation?: string } => {
-  const texts = collect(response, "transcriptSegmentRenderer")
-    .map(readSegmentText)
-    .filter((text: string) => text.length > 0);
+// Params for the transcript panel: proto field 149 { video_id: 1, view: 3 = 2 }.
+export const transcriptParams = (videoId: string): string => {
+  const id = [...new TextEncoder().encode(videoId)];
+  const inner = [0x0a, id.length, ...id, 0x18, 0x02];
+  const bytes = [
+    ...varint((149 << 3) | 2),
+    ...varint(inner.length),
+    ...inner,
+  ];
+
+  return btoa(String.fromCharCode(...bytes));
+};
+
+export const parsePanelTranscript = (response: unknown): string[] => {
+  const texts = collect(response, "transcriptSegmentViewModel")
+    .map((segment) => segment?.simpleText)
+    .filter(
+      (text): text is string => typeof text === "string" && text.length > 0,
+    );
 
   if (texts.length === 0) {
     throw new Error("invalid transcript found");
   }
 
-  return { texts, continuation: readContinuation(response) };
+  return texts;
 };
 
 const readText = async (input: string, label: string): Promise<string> => {
@@ -177,46 +168,30 @@ const readText = async (input: string, label: string): Promise<string> => {
 export const fetchYoutubeTranscript = async (
   url: string,
 ): Promise<YoutubeTranscript> => {
-  const page = parseYoutubePage(await readText(url, "YouTube page"));
-  const endpoint = transcriptEndpoint(page.apiKey);
-  const headers = {
-    "content-type": "application/json",
-    "x-youtube-client-name": "1",
-    "x-youtube-client-version": page.clientVersion,
-  };
+  const videoId = parseVideoId(url);
 
-  const request = async (payload: Record<string, unknown>) => {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      credentials: "same-origin",
-      headers,
-      body: JSON.stringify(payload),
-    });
-
-    return parseTranscript(
-      await readJsonResponse<unknown>(response, "YouTube transcript"),
-    );
-  };
-
-  const first = await request({ context: page.context, params: page.params });
-  const texts = [...first.texts];
-  let continuation = first.continuation;
-
-  while (continuation) {
-    const next = await request({ context: page.context, continuation });
-
-    if (next.texts.length === 0) {
-      break;
-    }
-
-    texts.push(...next.texts);
-
-    if (next.continuation === continuation) {
-      break;
-    }
-
-    continuation = next.continuation;
+  if (!videoId) {
+    throw new Error("YouTube url has no video id");
   }
+
+  const page = parseYoutubePage(await readText(url, "YouTube page"));
+  const response = await fetch(panelEndpoint, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "content-type": "application/json",
+      "x-youtube-client-name": "1",
+      "x-youtube-client-version": page.clientVersion,
+    },
+    body: JSON.stringify({
+      panelId,
+      params: transcriptParams(videoId),
+      context: page.context,
+    }),
+  });
+  const texts = parsePanelTranscript(
+    await readJsonResponse(response, "YouTube transcript"),
+  );
 
   return {
     transcript: texts.map((text) => ({ text })),
