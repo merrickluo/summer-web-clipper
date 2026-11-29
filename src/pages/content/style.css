@@ -9,8 +9,4 @@
     }
 }
 
-@plugin "daisyui" {
-    root: "#swc-root";
-}
-
 @import "../style.css";
