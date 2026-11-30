@@ -1,9 +1,8 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Doc } from "@lib/readbility";
+import { requireModel } from "./meta";
 import { REQUEST_TIMEOUT_MS } from "../http";
 import { sanitizeContent, systemPrompt } from "./utils";
-
-const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 const getCompletion = async (
   apikey: string,
@@ -38,7 +37,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
     throw new Error("Google api key not set.");
   }
 
-  const model = options.model || DEFAULT_GEMINI_MODEL;
+  const model = requireModel("gemini", options);
   const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
   return await getCompletion(options.apikey, model, doc.language, sanitized);
 };

@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { Doc, parseDocument } from "@lib/readbility";
 import { summaryQueryOptions } from "@lib/summary-query";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -6,6 +7,10 @@ import { loadSettings } from "@lib/settings";
 import { sendMessage } from "@lib/browser";
 import { availableExporters } from "@lib/exporters";
 import Summary from "@components/summary";
+import ExportBar, { type ExportStatus } from "@components/export_bar";
+import IconButton from "@components/icon_button";
+import { PanelBody, PanelFooter } from "@components/panel";
+import { summarizerMeta, type SummaryResult } from "@lib/summarizers/meta";
 
 const RE_YOUTUBE =
   /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
@@ -15,7 +20,7 @@ const fetchDoc = async (): Promise<Doc> => {
   return parseDocument(isYoutube);
 };
 
-const fetchSummary = async (doc: Doc | undefined) => {
+const fetchSummary = async (doc: Doc | undefined): Promise<SummaryResult> => {
   if (!doc) {
     throw new Error("cannot summarize before the document is parsed");
   }
@@ -57,54 +62,81 @@ const Main = () => {
     ...summaryQueryOptions(settings?.general?.autoSummary, doc.data),
   });
 
+  const [status, setStatus] = useState<ExportStatus>();
+  const exporting = useRef(false);
   const mutation = useMutation({ mutationFn: doExport });
 
+  const handleExport = (exporterId: string) => {
+    if (exporting.current) {
+      return;
+    }
+
+    if (!doc.data) {
+      setStatus({ type: "error", message: "Page is not parsed yet." });
+      return;
+    }
+
+    const name =
+      availableExporters.find(({ id }) => id === exporterId)?.name ??
+      exporterId;
+
+    exporting.current = true;
+    setStatus(undefined);
+    mutation.mutate(
+      { exporterId, doc: doc.data, summary: summary.data?.summary },
+      {
+        onSuccess: () => setStatus({ type: "success", message: `Saved to ${name}` }),
+        onError: (error) =>
+          setStatus({ type: "error", message: (error as Error).message }),
+        onSettled: () => {
+          exporting.current = false;
+        },
+      },
+    );
+  };
+
   return (
-    <div className="swc:p-3 swc:overflow-y-auto swc:flex swc:flex-col">
-      <div className="swc:flex swc:justify-between swc:items-end">
-        <h1 className="swc:p-0 swc:text-base swc:font-bold swc:ml-1 swc:mt-1">
+    <div className="swc:flex swc:flex-col swc:flex-1 swc:min-h-0 swc:p-3">
+      <div className="swc:flex swc:shrink-0 swc:justify-between swc:items-start swc:gap-2">
+        <h1 className="swc:p-0 swc:text-base swc:font-bold swc:ml-1 swc:mt-1 swc:min-w-0 swc:line-clamp-2">
           {doc.isLoading
             ? "Parsing page..."
             : doc.isError
               ? "Failed to parse page."
               : doc.data?.title}
         </h1>
-        <BiRefresh
-          onClick={() => {
-            if (doc.data) {
-              summary.refetch();
-            }
-          }}
-          className={`swc:w-6 swc:h-6 hover:swc:text-blue-600 swc:mr-2 ${
-            summary.isFetching ? "swc:animate-spin" : ""
-          }`}
+        <IconButton
+          label="Regenerate summary"
+          disabled={!doc.data || summary.isFetching}
+          onClick={() => summary.refetch()}
+        >
+          <BiRefresh
+            className={`swc:w-6 swc:h-6 ${
+              summary.isFetching ? "swc:animate-spin" : ""
+            }`}
+          />
+        </IconButton>
+      </div>
+      <PanelBody className="swc:mt-2">
+        <div className="swc:text-base swc:bg-white swc:p-2 swc:rounded-lg swc:border-1 swc:border-gray-300">
+          <Summary
+            summary={summary}
+            valid={!!settings?.selectedSummarizer}
+            auto={settings?.general?.autoSummary}
+            meta={summarizerMeta(settings)}
+          />
+        </div>
+      </PanelBody>
+      <PanelFooter className="swc:pt-3">
+        <ExportBar
+          exporters={availableExporters}
+          onExport={handleExport}
+          pendingExporterId={
+            mutation.isPending ? mutation.variables?.exporterId : undefined
+          }
+          status={status}
         />
-      </div>
-      <div className="swc:flex-1 swc:text-base swc:bg-white swc:mt-2 swc:p-2 swc:rounded-lg swc:border-1 swc:border-gray-300">
-        <Summary
-          summary={summary}
-          valid={!!settings?.selectedSummarizer}
-          auto={settings?.general?.autoSummary}
-        />
-      </div>
-      <div className="swc:mt-6 swc:mb-3 swc:mr-3 swc:flex swc:justify-end swc:items-center">
-        <p className="swc:text-sm swc:text-gray-300">Save clip to...</p>
-        <>
-          {availableExporters.map((exp) => (
-            <exp.Icon
-              key={exp.id}
-              onClick={() => {
-                mutation.mutate({
-                  exporterId: exp.id,
-                  doc: doc.data,
-                  summary: summary.data,
-                });
-              }}
-              className="swc:w-6 swc:h-6 swc:ml-3 hover:swc:text-blue-600"
-            />
-          ))}
-        </>
-      </div>
+      </PanelFooter>
     </div>
   );
 };

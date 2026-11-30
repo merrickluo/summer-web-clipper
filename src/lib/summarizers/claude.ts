@@ -1,4 +1,5 @@
 import { Doc } from "@lib/readbility";
+import { requireModel } from "./meta";
 import { fetchWithTimeout } from "../http";
 import { sanitizeContent, systemPrompt } from "./utils";
 
@@ -11,7 +12,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
     throw new Error("Claude API key not set");
   }
 
-  const model = options.model ?? "claude-haiku-4-5-20251001";
+  const model = requireModel("claude", options);
   const docXml = `<document>${doc.title}\n${sanitizeContent(
     doc.textContent,
   )}</document>`;

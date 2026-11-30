@@ -10,5 +10,7 @@ module.exports = {
   testEnvironment: "node",
   roots: ["<rootDir>"],
   modulePaths: ["<rootDir>"],
-  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths),
+  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, {
+    prefix: "<rootDir>/",
+  }),
 };

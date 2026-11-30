@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AiOutlineClose } from "react-icons/ai";
 
 import Header from "@components/header";
+import IconButton from "@components/icon_button";
 import Overlay from "@components/overlay";
 import type { Doc } from "@lib/readbility";
 import { createDocumentRefresher } from "@lib/overlay-refresh";
@@ -33,10 +34,17 @@ const Root = () => {
 
   useEffect(() => {
     const toggleOverlay = () => setHidden((current) => !current);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setHidden(true);
+      }
+    };
 
     window.addEventListener("swc:toggle-overlay", toggleOverlay);
+    window.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("swc:toggle-overlay", toggleOverlay);
+      window.removeEventListener("keydown", closeOnEscape);
     };
   }, []);
 
@@ -68,14 +76,11 @@ const Root = () => {
 
   const closeOverlayAction = useMemo(
     () => (
-      <AiOutlineClose
-        className="swc:ml-auto swc:mr-6 swc:w-6 swc:h-6 hover:swc:text-blue-600"
-        onClick={() => {
-          setHidden(true);
-        }}
-      />
+      <IconButton label="Close summary panel" onClick={() => setHidden(true)}>
+        <AiOutlineClose className="swc:w-5 swc:h-5" />
+      </IconButton>
     ),
-    [setHidden],
+    [],
   );
 
   if (hidden) {
@@ -85,10 +90,8 @@ const Root = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <Overlay>
-        <div className="swc:flex swc:flex-col swc:h-full">
-          <Header actions={closeOverlayAction} subtitle="Summary" />
-          <Main />
-        </div>
+        <Header actions={closeOverlayAction} subtitle="Summary" />
+        <Main />
       </Overlay>
     </QueryClientProvider>
   );
