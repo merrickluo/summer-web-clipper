@@ -190,6 +190,7 @@ describe("fetchYoutubeTranscript", () => {
 
     expect(fetchMock).toHaveBeenNthCalledWith(1, url, {
       credentials: "same-origin",
+      signal: expect.any(AbortSignal),
     });
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,
@@ -197,6 +198,7 @@ describe("fetchYoutubeTranscript", () => {
       {
         method: "POST",
         credentials: "same-origin",
+        signal: expect.any(AbortSignal),
         headers: {
           "content-type": "application/json",
           "x-youtube-client-name": "1",

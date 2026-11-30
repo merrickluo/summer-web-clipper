@@ -1,4 +1,4 @@
-import { readJsonResponse } from "../http";
+import { fetchWithTimeout, readJsonResponse } from "../http";
 
 // OpenCode Go wants a stable session id per conversation,
 // derive it from the request body: text and model-id.
@@ -29,11 +29,15 @@ const post = async (
     headers["x-opencode-session"] = `summer-${await hash(body)}`;
   }
 
-  return fetch(url, {
-    method: "post",
-    headers,
-    body,
-  });
+  return fetchWithTimeout(
+    url,
+    {
+      method: "post",
+      headers,
+      body,
+    },
+    "OpenAI-compatible",
+  );
 };
 
 interface ChatMessage {

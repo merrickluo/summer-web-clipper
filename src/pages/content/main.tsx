@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Doc, parseDocument } from "@lib/readbility";
-import { canAutoSummarize } from "@lib/summary-query";
+import { summaryQueryOptions } from "@lib/summary-query";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BiRefresh } from "react-icons/bi";
 import { loadSettings } from "@lib/settings";
@@ -59,7 +59,7 @@ const Main = () => {
   const summary = useQuery({
     queryKey: ["summary", doc.data?.url],
     queryFn: () => fetchSummary(doc.data),
-    enabled: canAutoSummarize(settings?.general?.autoSummary, doc.data),
+    ...summaryQueryOptions(settings?.general?.autoSummary, doc.data),
   });
 
   const [status, setStatus] = useState<ExportStatus>();

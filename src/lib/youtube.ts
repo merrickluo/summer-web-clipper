@@ -1,4 +1,4 @@
-import { readJsonResponse } from "./http";
+import { fetchWithTimeout, readJsonResponse } from "./http";
 
 export interface YoutubeTranscript {
   transcript: Array<{ text: string }>;
@@ -156,7 +156,11 @@ export const parsePanelTranscript = (response: unknown): string[] => {
 };
 
 const readText = async (input: string, label: string): Promise<string> => {
-  const response = await fetch(input, { credentials: "same-origin" });
+  const response = await fetchWithTimeout(
+    input,
+    { credentials: "same-origin" },
+    label,
+  );
 
   if (!response.ok) {
     throw new Error(`${label} request failed (${response.status})`);
@@ -175,20 +179,24 @@ export const fetchYoutubeTranscript = async (
   }
 
   const page = parseYoutubePage(await readText(url, "YouTube page"));
-  const response = await fetch(panelEndpoint, {
-    method: "POST",
-    credentials: "same-origin",
-    headers: {
-      "content-type": "application/json",
-      "x-youtube-client-name": "1",
-      "x-youtube-client-version": page.clientVersion,
+  const response = await fetchWithTimeout(
+    panelEndpoint,
+    {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "content-type": "application/json",
+        "x-youtube-client-name": "1",
+        "x-youtube-client-version": page.clientVersion,
+      },
+      body: JSON.stringify({
+        panelId,
+        params: transcriptParams(videoId),
+        context: page.context,
+      }),
     },
-    body: JSON.stringify({
-      panelId,
-      params: transcriptParams(videoId),
-      context: page.context,
-    }),
-  });
+    "YouTube transcript",
+  );
   const texts = parsePanelTranscript(
     await readJsonResponse(response, "YouTube transcript"),
   );
