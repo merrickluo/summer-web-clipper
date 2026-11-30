@@ -7,6 +7,7 @@ import {
 } from "@lib/browser";
 import { Doc } from "@lib/readbility";
 import { loadSettings } from "@lib/settings";
+import { summarizerMeta } from "@lib/summarizers/meta";
 import OrgModeExporter from "@lib/exporters/orgmode";
 import ClaudeSummarizer from "@lib/summarizers/claude";
 import GeminiSummarizer from "@lib/summarizers/gemini";
@@ -29,7 +30,17 @@ const doSummarize = async (doc: Doc) => {
     throw new Error("no available summarizer");
   }
 
-  return await summarizer.summarize(doc, settings.summarizers?.[summarizer.id]);
+  const summary = await summarizer.summarize(
+    doc,
+    settings.summarizers?.[summarizer.id],
+  );
+  const meta = summarizerMeta(settings);
+
+  if (!meta) {
+    throw new Error("no available summarizer");
+  }
+
+  return { summary, meta };
 };
 
 interface ExportPayload {

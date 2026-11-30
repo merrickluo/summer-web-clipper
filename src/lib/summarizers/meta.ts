@@ -1,0 +1,77 @@
+import type { Settings } from "@lib/settings";
+
+export interface SummaryMeta {
+  id: string;
+  name: string;
+  model?: string;
+}
+
+export interface SummaryResult {
+  summary: string;
+  meta: SummaryMeta;
+}
+
+interface ProviderDefault {
+  name: string;
+  model?: string;
+}
+
+export const providerDefaults: Record<string, ProviderDefault> = {
+  claude: { name: "Claude AI", model: "claude-haiku-4-5-20251001" },
+  openai: { name: "OpenAI Compatible" },
+  gemini: { name: "Gemini", model: "gemini-3.5-flash-lite" },
+};
+
+const configuredModel = (options: any): string | undefined => {
+  const model = options?.model;
+
+  if (typeof model !== "string" || model.trim() === "") {
+    return undefined;
+  }
+
+  return model.trim();
+};
+
+export const resolveModel = (
+  id: string,
+  options: any,
+): string | undefined => {
+  return configuredModel(options) ?? providerDefaults[id]?.model;
+};
+
+export const requireModel = (
+  id: "claude" | "gemini",
+  options: any,
+): string => {
+  const model = resolveModel(id, options);
+
+  if (!model) {
+    throw new Error(`no model configured for ${id}`);
+  }
+
+  return model;
+};
+
+export const summarizerMeta = (
+  settings?: Settings,
+): SummaryMeta | undefined => {
+  const id = settings?.selectedSummarizer;
+  const provider = id ? providerDefaults[id] : undefined;
+
+  if (!id || !provider) {
+    return undefined;
+  }
+
+  const model =
+    configuredModel(settings?.summarizers?.[id]) ?? provider.model;
+
+  return model ? { id, name: provider.name, model } : { id, name: provider.name };
+};
+
+export const formatSummaryMeta = (meta?: SummaryMeta): string => {
+  if (!meta) {
+    return "";
+  }
+
+  return meta.model ? `${meta.name} \u00b7 ${meta.model}` : meta.name;
+};

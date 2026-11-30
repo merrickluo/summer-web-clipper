@@ -56,7 +56,7 @@ const ClaudeSettings = ({ settings, dispatch }: SettingsFormProps) => {
       <p className="swc:text-sm swc:text-gray-500 swc:mt-2">
         <span>Find your API Key in the</span>
         <a
-          className="swc:underline hover:swc:text-blue-600 swc:ml-1"
+          className="swc:underline swc:hover:text-blue-600 swc:ml-1"
           href="https://console.anthropic.com/account/keys"
           target="_blank"
         >

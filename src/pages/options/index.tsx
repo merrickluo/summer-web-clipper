@@ -51,7 +51,11 @@ const Options = () => {
     <main>
       <Header subtitle="Options" />
       <div className="swc:flex swc:flex-row swc:mt-10">
-        <nav className="swc:w-1/4">
+        <nav
+          role="tablist"
+          aria-label="Settings sections"
+          className="swc:w-1/4"
+        >
           {settingPages.map(({ title, Icon }) => (
             <MenuItem
               key={title}
