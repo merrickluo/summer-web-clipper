@@ -181,6 +181,10 @@ const Root = () => {
     [],
   );
 
+  const persistOverlaySize = (next: OverlaySize) => {
+    void storeOverlaySize(clampOverlaySize(next, currentViewport()));
+  };
+
   if (hidden) {
     return <></>;
   }
@@ -191,7 +195,12 @@ const Root = () => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Overlay ref={overlayRef} size={size}>
+      <Overlay
+        ref={overlayRef}
+        size={size}
+        onSizeChange={setSize}
+        onSizeCommit={persistOverlaySize}
+      >
         <Header
           actions={
             <>

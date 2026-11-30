@@ -10,11 +10,31 @@ export interface ViewportSize {
   height: number;
 }
 
+export interface OverlayDelta {
+  dx: number;
+  dy: number;
+}
+
 export const OVERLAY_MIN_WIDTH = 320;
 export const OVERLAY_MAX_WIDTH = 480;
 export const OVERLAY_MIN_HEIGHT = 384;
 export const OVERLAY_MAX_HEIGHT = 704;
 export const OVERLAY_EDGE_MARGIN = 16;
+
+export const OVERLAY_KEYBOARD_STEP = 16;
+export const OVERLAY_KEYBOARD_STEP_LARGE = 64;
+
+export const OVERLAY_ARROW_KEYS = [
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+] as const;
+
+export type OverlayArrowKey = (typeof OVERLAY_ARROW_KEYS)[number];
+
+export const isOverlayArrowKey = (key: string): key is OverlayArrowKey =>
+  OVERLAY_ARROW_KEYS.includes(key as OverlayArrowKey);
 
 export const parseOverlaySize = (value: unknown): OverlaySize | null => {
   if (typeof value !== "object" || value === null) {
@@ -60,6 +80,33 @@ export const restoreOverlaySize = (
 ): OverlaySize | null => {
   const parsed = parseOverlaySize(value);
   return parsed === null ? null : clampOverlaySize(parsed, viewport);
+};
+
+// The panel is anchored bottom-right, so a negative delta grows it toward
+// the top-left while the resize grip follows the pointer.
+export const resizeFromDrag = (
+  start: OverlaySize,
+  delta: OverlayDelta,
+  viewport: ViewportSize,
+): OverlaySize =>
+  clampOverlaySize(
+    {
+      width: start.width - delta.dx,
+      height: start.height - delta.dy,
+    },
+    viewport,
+  );
+
+export const resizeFromKeys = (
+  start: OverlaySize,
+  key: OverlayArrowKey,
+  viewport: ViewportSize,
+  shift = false,
+): OverlaySize => {
+  const step = shift ? OVERLAY_KEYBOARD_STEP_LARGE : OVERLAY_KEYBOARD_STEP;
+  const dx = key === "ArrowLeft" ? -step : key === "ArrowRight" ? step : 0;
+  const dy = key === "ArrowUp" ? -step : key === "ArrowDown" ? step : 0;
+  return resizeFromDrag(start, { dx, dy }, viewport);
 };
 
 const OVERLAY_SIZE_STORAGE_KEY = "overlaySize";

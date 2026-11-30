@@ -34,9 +34,21 @@ describe("Overlay sizing", () => {
       </Overlay>,
     );
 
-    expect(html).toContain("swc:resize");
+    expect(html).not.toContain("swc:resize");
     expect(html).toContain("swc:min-w-[20rem]");
     expect(html).toContain("swc:min-h-[24rem]");
+  });
+
+  test("exposes a top-left resize grip with an accessible name", () => {
+    const html = renderToStaticMarkup(
+      <Overlay>
+        <div>content</div>
+      </Overlay>,
+    );
+
+    expect(html).toContain('aria-label="Resize panel"');
+    expect(html).toContain('title="Resize panel"');
+    expect(html).toContain("swc:cursor-nwse-resize");
   });
 
   test("applies a stored size as inline dimensions", () => {
