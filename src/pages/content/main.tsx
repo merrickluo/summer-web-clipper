@@ -7,6 +7,7 @@ import { loadSettings } from "@lib/settings";
 import { sendMessage } from "@lib/browser";
 import { availableExporters } from "@lib/exporters";
 import Summary from "@components/summary";
+import CopyButton from "@components/copy_button";
 import ExportBar, { type ExportStatus } from "@components/export_bar";
 import IconButton from "@components/icon_button";
 import { PanelBody, PanelFooter } from "@components/panel";
@@ -113,6 +114,7 @@ const Main = () => {
           )}
         </div>
         <div className="swc:flex swc:items-start">
+          <CopyButton text={summary.data?.summary} />
           {doc.isError ? (
             <IconButton
               label="Retry"
