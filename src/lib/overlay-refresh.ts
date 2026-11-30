@@ -22,3 +22,30 @@ export const refreshDocumentIfUrlChanged = async (
 
   return true;
 };
+
+export type DocumentRefresher = () => Promise<boolean>;
+
+export const createDocumentRefresher = (
+  queryClient: QueryInvalidator,
+  readParsedUrl: () => string | undefined,
+  readCurrentUrl: () => string,
+): DocumentRefresher => {
+  let inFlight = false;
+
+  return async () => {
+    if (inFlight) {
+      return false;
+    }
+
+    inFlight = true;
+    try {
+      return await refreshDocumentIfUrlChanged(
+        queryClient,
+        readParsedUrl(),
+        readCurrentUrl(),
+      );
+    } finally {
+      inFlight = false;
+    }
+  };
+};
