@@ -5,6 +5,7 @@ import { BiRefresh } from "react-icons/bi";
 import { loadSettings } from "@lib/settings";
 import { sendMessage } from "@lib/browser";
 import { availableExporters } from "@lib/exporters";
+import { exportStatus } from "@lib/exporters/status";
 import Summary from "@components/summary";
 
 const RE_YOUTUBE =
@@ -58,6 +59,12 @@ const Main = () => {
   });
 
   const mutation = useMutation({ mutationFn: doExport });
+  const status = exportStatus({
+    isPending: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    error: mutation.error,
+  });
+  const pending = status.state === "pending";
 
   return (
     <div className="swc:p-3 swc:overflow-y-auto swc:flex swc:flex-col">
@@ -88,19 +95,40 @@ const Main = () => {
         />
       </div>
       <div className="swc:mt-6 swc:mb-3 swc:mr-3 swc:flex swc:justify-end swc:items-center">
-        <p className="swc:text-sm swc:text-gray-300">Save clip to...</p>
+        {status.state === "error" && (
+          <p role="alert" className="swc:text-sm swc:text-red-500 swc:mr-auto">
+            {status.message}
+          </p>
+        )}
+        <p
+          className={`swc:text-sm ${
+            status.state === "success"
+              ? "swc:text-green-600"
+              : "swc:text-gray-300"
+          }`}
+        >
+          {status.state === "success" ? "Clip saved." : "Save clip to..."}
+        </p>
         <>
           {availableExporters.map((exp) => (
             <exp.Icon
               key={exp.id}
+              aria-disabled={pending}
               onClick={() => {
+                if (pending) {
+                  return;
+                }
                 mutation.mutate({
                   exporterId: exp.id,
                   doc: doc.data,
                   summary: summary.data,
                 });
               }}
-              className="swc:w-6 swc:h-6 swc:ml-3 hover:swc:text-blue-600"
+              className={`swc:w-6 swc:h-6 swc:ml-3 ${
+                pending
+                  ? "swc:opacity-50 swc:cursor-not-allowed"
+                  : "hover:swc:text-blue-600"
+              }`}
             />
           ))}
         </>
