@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AiOutlineClose } from "react-icons/ai";
+import { AiOutlineClose, AiOutlineSetting } from "react-icons/ai";
 
 import Header from "@components/header";
 import IconButton from "@components/icon_button";
@@ -83,6 +83,20 @@ const Root = () => {
     [],
   );
 
+  const settingsAction = useMemo(
+    () => (
+      <IconButton
+        label="Open settings"
+        onClick={() => {
+          void chrome.runtime.openOptionsPage();
+        }}
+      >
+        <AiOutlineSetting className="swc:w-5 swc:h-5" />
+      </IconButton>
+    ),
+    [],
+  );
+
   if (hidden) {
     return <></>;
   }
@@ -90,7 +104,15 @@ const Root = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <Overlay>
-        <Header actions={closeOverlayAction} subtitle="Summary" />
+        <Header
+          actions={
+            <>
+              {settingsAction}
+              {closeOverlayAction}
+            </>
+          }
+          subtitle="Summary"
+        />
         <Main />
       </Overlay>
     </QueryClientProvider>
