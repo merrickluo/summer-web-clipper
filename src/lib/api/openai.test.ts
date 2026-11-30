@@ -26,6 +26,7 @@ describe("getCompletion", () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       `${baseurl}/v1/chat/completions`,
     );
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
   test("rejects with the status and body for a failed request", async () => {
