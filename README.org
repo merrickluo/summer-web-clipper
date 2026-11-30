@@ -25,7 +25,7 @@ Most long blog or articles on the internet don't have a summary, which can make 
 
 * Development
 ** Requirements
-- Node.js 24 LTS
+- Node.js 26 LTS
 - npm 11
 
 ** Build
