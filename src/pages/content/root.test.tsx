@@ -12,4 +12,13 @@ describe("Root header controls", () => {
       html.indexOf('aria-label="Close summary panel"'),
     );
   });
+
+  test("exposes a collapse control before settings and close", () => {
+    const html = renderToStaticMarkup(<Root />);
+
+    expect(html).toContain('aria-label="Collapse panel"');
+    expect(html.indexOf('aria-label="Collapse panel"')).toBeLessThan(
+      html.indexOf('aria-label="Open settings"'),
+    );
+  });
 });

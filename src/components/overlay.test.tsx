@@ -26,4 +26,26 @@ describe("Overlay sizing", () => {
     expect(html).not.toContain("swc:w-1/3");
     expect(html).not.toContain("swc:h-3/5");
   });
+
+  test("can be resized with minimum bounds", () => {
+    const html = renderToStaticMarkup(
+      <Overlay>
+        <div>content</div>
+      </Overlay>,
+    );
+
+    expect(html).toContain("swc:resize");
+    expect(html).toContain("swc:min-w-[20rem]");
+    expect(html).toContain("swc:min-h-[24rem]");
+  });
+
+  test("applies a stored size as inline dimensions", () => {
+    const html = renderToStaticMarkup(
+      <Overlay size={{ width: 400, height: 500 }}>
+        <div>content</div>
+      </Overlay>,
+    );
+
+    expect(html).toContain('style="width:400px;height:500px"');
+  });
 });

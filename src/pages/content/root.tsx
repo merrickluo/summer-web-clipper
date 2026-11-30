@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AiOutlineClose, AiOutlineSetting } from "react-icons/ai";
+import { AiOutlineClose, AiOutlineSetting, AiOutlineShrink } from "react-icons/ai";
 
+import CollapsedBadge from "@components/collapsed_badge";
 import Header from "@components/header";
 import IconButton from "@components/icon_button";
 import Overlay from "@components/overlay";
+import {
+  clampOverlaySize,
+  loadStoredOverlaySize,
+  storeOverlaySize,
+  type OverlaySize,
+} from "@lib/overlay-size";
 import type { Doc } from "@lib/readbility";
 import { createDocumentRefresher } from "@lib/overlay-refresh";
 import { watchUrlChanges } from "@lib/url-watcher";
@@ -19,8 +26,16 @@ const queryClient = new QueryClient({
   },
 });
 
+const currentViewport = () => ({
+  width: window.innerWidth,
+  height: window.innerHeight,
+});
+
 const Root = () => {
   const [hidden, setHidden] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [size, setSize] = useState<OverlaySize | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const firstRender = useRef(true);
   const refreshDocument = useMemo(
     () =>
@@ -74,10 +89,70 @@ const Root = () => {
     });
   }, [hidden, refreshDocument]);
 
-  const closeOverlayAction = useMemo(
+  useEffect(() => {
+    let disposed = false;
+    void loadStoredOverlaySize(currentViewport()).then((stored) => {
+      if (!disposed && stored) {
+        setSize(stored);
+      }
+    });
+    return () => {
+      disposed = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const element = overlayRef.current;
+    if (!element) {
+      return;
+    }
+
+    let first = true;
+    let debounce: number | undefined;
+    let pending: OverlaySize | null = null;
+
+    const observer = new ResizeObserver(([entry]) => {
+      if (first) {
+        first = false;
+        return;
+      }
+
+      const rect = entry.target.getBoundingClientRect();
+      const next = clampOverlaySize(
+        { width: rect.width, height: rect.height },
+        currentViewport(),
+      );
+
+      if (
+        pending &&
+        pending.width === next.width &&
+        pending.height === next.height
+      ) {
+        return;
+      }
+
+      pending = next;
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => {
+        pending = null;
+        void storeOverlaySize(next);
+      }, 300);
+    });
+
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(debounce);
+      if (pending) {
+        void storeOverlaySize(pending);
+      }
+    };
+  }, [hidden, collapsed]);
+
+  const collapseAction = useMemo(
     () => (
-      <IconButton label="Close summary panel" onClick={() => setHidden(true)}>
-        <AiOutlineClose className="swc:w-5 swc:h-5" />
+      <IconButton label="Collapse panel" onClick={() => setCollapsed(true)}>
+        <AiOutlineShrink className="swc:w-5 swc:h-5" />
       </IconButton>
     ),
     [],
@@ -97,16 +172,30 @@ const Root = () => {
     [],
   );
 
+  const closeOverlayAction = useMemo(
+    () => (
+      <IconButton label="Close summary panel" onClick={() => setHidden(true)}>
+        <AiOutlineClose className="swc:w-5 swc:h-5" />
+      </IconButton>
+    ),
+    [],
+  );
+
   if (hidden) {
     return <></>;
   }
 
+  if (collapsed) {
+    return <CollapsedBadge onClick={() => setCollapsed(false)} />;
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
-      <Overlay>
+      <Overlay ref={overlayRef} size={size}>
         <Header
           actions={
             <>
+              {collapseAction}
               {settingsAction}
               {closeOverlayAction}
             </>
