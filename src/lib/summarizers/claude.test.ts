@@ -1,0 +1,53 @@
+import type { Doc } from "@lib/readbility";
+import ClaudeSummarizer from "./claude";
+
+const originalFetch = globalThis.fetch;
+const fetchMock = jest.fn();
+
+const doc = {
+  title: "An article",
+  textContent: "Some text",
+  language: "de",
+} as Doc;
+
+const settings = { apikey: "key", model: "claude-haiku-4-5-20251001" };
+
+const completion = (text: string) =>
+  new Response(JSON.stringify({ content: [{ type: "text", text }] }));
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
+});
+
+afterAll(() => {
+  globalThis.fetch = originalFetch;
+});
+
+describe("Claude summarizer", () => {
+  test("returns the text block of the response", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await expect(ClaudeSummarizer.summarize(doc, settings)).resolves.toBe(
+      "a summary",
+    );
+  });
+
+  test("sends the document language and an abort signal", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await ClaudeSummarizer.summarize(doc, settings);
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(JSON.parse(init.body).system).toContain("in de");
+  });
+
+  test("rejects with the status and body for a failed request", async () => {
+    fetchMock.mockResolvedValue(new Response("invalid api key", { status: 401 }));
+
+    await expect(ClaudeSummarizer.summarize(doc, settings)).rejects.toThrow(
+      new Error("Claude API request failed (401): invalid api key"),
+    );
+  });
+});

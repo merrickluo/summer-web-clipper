@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { Doc } from "@lib/readbility";
+import { REQUEST_TIMEOUT_MS } from "../http";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -13,19 +14,22 @@ const getCompletion = async (
   const genAI = new GoogleGenerativeAI(apikey);
   const generativeModel = genAI.getGenerativeModel({ model });
 
-  const result = await generativeModel.generateContent({
-    contents: [
-      {
-        role: "user",
-        parts: [
-          {
-            text: content,
-          },
-        ],
-      },
-    ],
-    systemInstruction: systemPrompt(language),
-  });
+  const result = await generativeModel.generateContent(
+    {
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text: content,
+            },
+          ],
+        },
+      ],
+      systemInstruction: systemPrompt(language),
+    },
+    { timeout: REQUEST_TIMEOUT_MS },
+  );
   return result.response.text();
 };
 
