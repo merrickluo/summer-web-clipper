@@ -131,6 +131,7 @@ export const loadSettings = async (): Promise<Settings> => {
 
 export interface PublicSettings {
   selectedSummarizer?: string;
+  selectedModel?: string;
   general: {
     autoSummary?: boolean;
   };
@@ -142,12 +143,20 @@ const publicString = (value: unknown) =>
 const publicBoolean = (value: unknown) =>
   typeof value === "boolean" ? value : undefined;
 
-export const publicSettings = (settings?: Settings | null): PublicSettings => ({
-  selectedSummarizer: publicString(settings?.selectedSummarizer),
-  general: {
-    autoSummary: publicBoolean(settings?.general?.autoSummary),
-  },
-});
+export const publicSettings = (settings?: Settings | null): PublicSettings => {
+  const selectedSummarizer = publicString(settings?.selectedSummarizer);
+  const selectedModel = selectedSummarizer
+    ? publicString(settings?.summarizers?.[selectedSummarizer]?.model)
+    : undefined;
+
+  return {
+    selectedSummarizer,
+    ...(selectedModel !== undefined ? { selectedModel } : {}),
+    general: {
+      autoSummary: publicBoolean(settings?.general?.autoSummary),
+    },
+  };
+};
 
 export const loadPublicSettings = async (): Promise<PublicSettings> => {
   return publicSettings(await loadSettings());

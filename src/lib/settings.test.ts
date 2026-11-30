@@ -40,6 +40,7 @@ describe("publicSettings", () => {
 
     expect(publicView).toEqual({
       selectedSummarizer: "claude",
+      selectedModel: "claude-3",
       general: { autoSummary: true },
     });
     expect(JSON.stringify(publicView)).not.toContain(SECRET);
@@ -94,6 +95,7 @@ describe("loadPublicSettings", () => {
 
     await expect(loadPublicSettings()).resolves.toEqual({
       selectedSummarizer: "claude",
+      selectedModel: "claude-3",
       general: { autoSummary: true },
     });
     expect(get).toHaveBeenCalled();

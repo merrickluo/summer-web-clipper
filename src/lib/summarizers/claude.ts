@@ -1,4 +1,6 @@
 import { Doc } from "@lib/readbility";
+import { requireModel } from "./meta";
+import { fetchWithTimeout } from "../http";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 interface ClaudeMessageResponse {
@@ -10,25 +12,29 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
     throw new Error("Claude API key not set");
   }
 
-  const model = options.model ?? "claude-haiku-4-5-20251001";
+  const model = requireModel("claude", options);
   const docXml = `<document>${doc.title}\n${sanitizeContent(
     doc.textContent,
   )}</document>`;
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-api-key": options.apikey,
-      "anthropic-version": "2023-06-01",
-      "anthropic-dangerous-direct-browser-access": "true",
+  const response = await fetchWithTimeout(
+    "https://api.anthropic.com/v1/messages",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": options.apikey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1536,
+        system: systemPrompt(doc.language),
+        messages: [{ role: "user", content: docXml }],
+      }),
     },
-    body: JSON.stringify({
-      model,
-      max_tokens: 1536,
-      system: systemPrompt(doc.language),
-      messages: [{ role: "user", content: docXml }],
-    }),
-  });
+    "Claude",
+  );
 
   if (!response.ok) {
     throw new Error(
