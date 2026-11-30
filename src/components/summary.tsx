@@ -5,39 +5,68 @@ import {
   type SummaryMeta,
   type SummaryResult,
 } from "@lib/summarizers/meta";
+import { summaryState } from "@lib/summary-state";
+import IconButton from "@components/icon_button";
 
 const Summary = ({
   summary,
   valid,
   auto,
   meta,
+  onOpenSettings = () => chrome.runtime.openOptionsPage(),
 }: {
   summary: UseQueryResult<SummaryResult>;
   valid: boolean;
   auto: boolean;
   meta?: SummaryMeta;
+  onOpenSettings?: () => void;
 }) => {
   const { error, data, isFetching, isFetched } = summary;
   const metaLine = formatSummaryMeta(data?.meta ?? meta);
+  const state = summaryState({
+    valid,
+    auto,
+    isFetched,
+    isFetching,
+    error,
+    data,
+  });
+
+  const openSettings = (
+    <IconButton
+      label="Open settings"
+      onClick={onOpenSettings}
+      className="swc:mt-1 swc:-ml-1 swc:text-sm"
+    >
+      <span>Open settings</span>
+    </IconButton>
+  );
 
   const body = () => {
-    if (!valid) {
-      return <p>No summary provider selected, please check the settings.</p>;
+    switch (state.type) {
+      case "no-provider":
+        return (
+          <>
+            <p>No summary provider selected, please check the settings.</p>
+            {openSettings}
+          </>
+        );
+      case "auto-off":
+        return (
+          <p>Auto generation disabled, click refresh to generate summary.</p>
+        );
+      case "error":
+        return (
+          <>
+            <p>{state.message}</p>
+            {state.configError && openSettings}
+          </>
+        );
+      case "summary":
+        return <p className="swc:whitespace-pre-line">{state.text}</p>;
+      default:
+        return <p>Generating summary, please be patient...</p>;
     }
-
-    if (!auto && !(isFetched || isFetching)) {
-      return <p>Auto generation disabled, click refresh to generate summary.</p>;
-    }
-
-    if (error && (error as any)?.message) {
-      return <p>{(error as any)?.message}</p>;
-    }
-
-    if (data) {
-      return <p className="swc:whitespace-pre-line">{data.summary}</p>;
-    }
-
-    return <p>Generating summary, please be patient...</p>;
   };
 
   return (

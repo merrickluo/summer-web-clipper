@@ -97,4 +97,30 @@ describe("Summary states", () => {
 
     expect(html).toContain("swc:whitespace-pre-line");
   });
+
+  test("offers settings when no provider is selected", () => {
+    const html = render({ valid: false });
+
+    expect(html).toContain("No summary provider selected");
+    expect(html).toContain('aria-label="Open settings"');
+    expect(html).toContain("Open settings");
+  });
+
+  test("offers settings for a missing api key error", () => {
+    const html = render({
+      summary: result({ error: new Error("Claude API key not set") }),
+    });
+
+    expect(html).toContain("Claude API key not set");
+    expect(html).toContain('aria-label="Open settings"');
+  });
+
+  test("does not offer settings for a generic error", () => {
+    const html = render({
+      summary: result({ error: new Error("Claude API request failed (401)") }),
+    });
+
+    expect(html).toContain("Claude API request failed (401)");
+    expect(html).not.toContain("Open settings");
+  });
 });
