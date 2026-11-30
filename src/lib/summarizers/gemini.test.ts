@@ -13,6 +13,9 @@ jest.mock("@google/generative-ai", () => ({
 
 import GeminiSummarizer from "./gemini";
 
+const words = (count: number): string =>
+  Array.from({ length: count }, (_, index) => `w${index}`).join(" ");
+
 const doc = {
   title: "An article",
   textContent: "Some text",
@@ -52,5 +55,17 @@ describe("Gemini summarizer", () => {
       { model: "gemini-4-hydrogen" },
       expect.anything(),
     );
+  });
+
+  test("bounds an oversized document body to the shared word budget", async () => {
+    await GeminiSummarizer.summarize(
+      { ...doc, title: "Title", textContent: words(20010) },
+      settings,
+    );
+
+    const [request] = mockGenerateContent.mock.calls[0];
+    const content: string = request.contents[0].parts[0].text;
+    expect(content.split(" ")).toHaveLength(20000);
+    expect(content.startsWith("Title w0 ")).toBe(true);
   });
 });

@@ -4,6 +4,9 @@ import OpenAISummarizer from "./openai";
 const originalFetch = globalThis.fetch;
 const fetchMock = jest.fn();
 
+const words = (count: number): string =>
+  Array.from({ length: count }, (_, index) => `w${index}`).join(" ");
+
 const doc = {
   title: "An article",
   textContent: "Some text",
@@ -45,5 +48,19 @@ describe("OpenAI summarizer", () => {
       role: "system",
       content: "Answer in de only.",
     });
+  });
+
+  test("bounds an oversized document body to the shared word budget", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await OpenAISummarizer.summarize(
+      { ...doc, title: "Title", textContent: words(20010) },
+      settings,
+    );
+
+    const [, init] = fetchMock.mock.calls[0];
+    const content: string = JSON.parse(init.body).messages[1].content;
+    expect(content.split(" ")).toHaveLength(20000);
+    expect(content.startsWith("Title w0 ")).toBe(true);
   });
 });

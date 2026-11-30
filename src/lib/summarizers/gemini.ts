@@ -3,7 +3,7 @@ import { DEFAULT_GEMINI_BASEURL, DEFAULT_GEMINI_MODEL } from "@lib/models/catalo
 import { Doc } from "@lib/readbility";
 import { configuredModel } from "./meta";
 import type { Summarizer, SummarizerOptions } from "./types";
-import { sanitizeContent, systemPrompt } from "./utils";
+import { sanitizeContent, SUMMARY_WORD_LIMIT, systemPrompt } from "./utils";
 
 const getCompletion = async (
   baseurl: string,
@@ -46,7 +46,10 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
   const model = configuredModel(options.model) ?? DEFAULT_GEMINI_MODEL;
   const baseurl = options.baseurl || DEFAULT_GEMINI_BASEURL;
   const language = options.language || doc.language;
-  const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
+  const sanitized = sanitizeContent(
+    `${doc.title}\n${doc.textContent}`,
+    SUMMARY_WORD_LIMIT,
+  );
   const prompt = systemPrompt(language, options.systemPrompt);
   return await getCompletion(
     baseurl,

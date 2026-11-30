@@ -4,6 +4,9 @@ import ClaudeSummarizer from "./claude";
 const originalFetch = globalThis.fetch;
 const fetchMock = jest.fn();
 
+const words = (count: number): string =>
+  Array.from({ length: count }, (_, index) => `w${index}`).join(" ");
+
 const doc = {
   title: "An article",
   textContent: "Some text",
@@ -75,6 +78,20 @@ describe("Claude summarizer", () => {
 
     const [, init] = fetchMock.mock.calls[0];
     expect(JSON.parse(init.body).system).toContain("in fr");
+  });
+
+  test("bounds an oversized document to the shared word budget", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await ClaudeSummarizer.summarize(
+      { ...doc, textContent: words(20010) },
+      settings,
+    );
+
+    const [, init] = fetchMock.mock.calls[0];
+    const content: string = JSON.parse(init.body).messages[0].content;
+    expect(content).toContain("w19999");
+    expect(content).not.toContain("w20000");
   });
 
   test("rejects with a clear error when the api key is missing", async () => {

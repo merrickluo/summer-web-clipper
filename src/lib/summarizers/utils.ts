@@ -18,8 +18,28 @@ export const systemPrompt = (
   return resolved.replaceAll("{{language}}", language);
 };
 
-export const sanitizeContent = (content: string, limit = 0): string => {
-  const textSlices = content.replaceAll(/\s+/g, " ").split(" ");
-  const truncateSlices = limit === 0 ? textSlices : textSlices.slice(0, limit);
+export const SUMMARY_WORD_LIMIT = 20000;
+
+export const resolveSummaryWordLimit = (limit?: unknown): number => {
+  if (typeof limit !== "number" || !Number.isFinite(limit) || limit < 0) {
+    return SUMMARY_WORD_LIMIT;
+  }
+
+  return Math.floor(limit);
+};
+
+export const sanitizeContent = (
+  content: string,
+  limit = SUMMARY_WORD_LIMIT,
+): string => {
+  const normalized = content.trim().replaceAll(/\s+/g, " ");
+  if (normalized === "") {
+    return "";
+  }
+
+  const resolvedLimit = resolveSummaryWordLimit(limit);
+  const textSlices = normalized.split(" ");
+  const truncateSlices =
+    resolvedLimit === 0 ? textSlices : textSlices.slice(0, resolvedLimit);
   return truncateSlices.join(" ");
 };
