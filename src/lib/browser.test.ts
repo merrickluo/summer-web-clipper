@@ -1,4 +1,4 @@
-import { toggleOrInjectContent } from "./browser";
+import { createOptionsButton, toggleOrInjectContent } from "./browser";
 
 describe("toggleOrInjectContent", () => {
   const sendMessageMock = jest.fn();
@@ -54,5 +54,93 @@ describe("toggleOrInjectContent", () => {
     expect(insertCSSMock.mock.invocationCallOrder[0]).toBeLessThan(
       executeScriptMock.mock.invocationCallOrder[0],
     );
+  });
+});
+
+describe("createOptionsButton", () => {
+  const removeMock = jest.fn();
+  const createMock = jest.fn();
+  const addListenerMock = jest.fn();
+  const hasListenerMock = jest.fn();
+  const openOptionsPageMock = jest.fn();
+  const listeners = new Set<() => void>();
+
+  beforeEach(() => {
+    listeners.clear();
+    removeMock.mockReset();
+    createMock.mockReset();
+    addListenerMock.mockReset();
+    hasListenerMock.mockReset();
+    openOptionsPageMock.mockReset();
+
+    addListenerMock.mockImplementation((listener: () => void) => {
+      listeners.add(listener);
+    });
+    hasListenerMock.mockImplementation((listener: () => void) =>
+      listeners.has(listener),
+    );
+
+    (globalThis as any).chrome = {
+      runtime: { openOptionsPage: openOptionsPageMock },
+    };
+    (globalThis as any).browser = {
+      menus: {
+        create: createMock,
+        remove: removeMock,
+        onClicked: {
+          addListener: addListenerMock,
+          hasListener: hasListenerMock,
+        },
+      },
+    };
+  });
+
+  afterEach(() => {
+    delete (globalThis as any).chrome;
+    delete (globalThis as any).browser;
+  });
+
+  test("recreates the menu when it is missing", async () => {
+    removeMock.mockRejectedValue(new Error("Could not find menu item"));
+
+    await expect(createOptionsButton()).resolves.toBeUndefined();
+
+    expect(removeMock).toHaveBeenCalledWith("open_settings");
+    expect(createMock).toHaveBeenCalledWith({
+      id: "open_settings",
+      title: "Options",
+      contexts: ["action"],
+    });
+  });
+
+  test("removes the existing menu before creating it", async () => {
+    removeMock.mockResolvedValue(undefined);
+
+    await createOptionsButton();
+
+    expect(removeMock.mock.invocationCallOrder[0]).toBeLessThan(
+      createMock.mock.invocationCallOrder[0],
+    );
+  });
+
+  test("registers a single click handler that opens the options page", async () => {
+    removeMock.mockRejectedValue(new Error("Could not find menu item"));
+
+    await createOptionsButton();
+    await createOptionsButton();
+
+    expect(addListenerMock).toHaveBeenCalledTimes(1);
+
+    addListenerMock.mock.calls[0][0]();
+    expect(openOptionsPageMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("does nothing without the menus API", async () => {
+    delete (globalThis as any).browser;
+
+    await expect(createOptionsButton()).resolves.toBeUndefined();
+
+    expect(createMock).not.toHaveBeenCalled();
+    expect(addListenerMock).not.toHaveBeenCalled();
   });
 });

@@ -104,4 +104,6 @@ chrome.action.onClicked.addListener((tab) => {
   });
 });
 
-createOptionsButton();
+createOptionsButton().catch((e) => {
+  console.error("failed to create options button", e);
+});
