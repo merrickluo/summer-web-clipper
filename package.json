@@ -6,8 +6,8 @@
     "clean": "rm -rf public/dist public/manifest.json",
     "build:chrome": "tsx scripts/build.ts chrome",
     "build:firefox": "tsx scripts/build.ts firefox",
-    "package:chrome": "npm run clean && npm run build:chrome && web-ext build -s public -a build/chrome --overwrite-dest",
-    "package:firefox": "npm run clean && npm run build:firefox && web-ext build -s public -a build/firefox --overwrite-dest",
+    "package:chrome": "npm run clean && RELEASE=1 npm run build:chrome && web-ext build -s public -a build/chrome --overwrite-dest",
+    "package:firefox": "npm run clean && RELEASE=1 npm run build:firefox && web-ext build -s public -a build/firefox --overwrite-dest",
     "package": "npm run package:chrome && npm run package:firefox",
     "size": "wc -c build/chrome/*.zip build/firefox/*.zip",
     "test": "jest"

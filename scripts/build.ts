@@ -1,8 +1,11 @@
 import * as esbuild from "esbuild";
 import fs from "fs";
 
+import pkg from "../package.json" with { type: "json" };
+
 import { loadBuildOptions } from "./build_options.js";
 import { getManifest } from "./manifest.js";
+import { getDisplayVersion } from "./version.js";
 
 const browserTargets = ["chrome", "firefox"];
 
@@ -20,7 +23,8 @@ const manifest = getManifest(buildTarget as any);
 
 fs.writeFileSync("public/manifest.json", JSON.stringify(manifest));
 
-const buildOptions = loadBuildOptions(watch);
+const displayVersion = getDisplayVersion(pkg.version);
+const buildOptions = loadBuildOptions(displayVersion, watch);
 
 for (const options of buildOptions) {
   if (watch) {
