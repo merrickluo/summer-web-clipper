@@ -3,7 +3,7 @@ import { Doc, parseDocument } from "@lib/readbility";
 import { summaryQueryOptions } from "@lib/summary-query";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BiRefresh } from "react-icons/bi";
-import { loadSettings } from "@lib/settings";
+import { loadPublicSettings } from "@lib/settings";
 import { sendMessage } from "@lib/browser";
 import { availableExporters } from "@lib/exporters";
 import Summary from "@components/summary";
@@ -52,7 +52,7 @@ const Main = () => {
   const doc = useQuery({ queryKey: ["doc"], queryFn: fetchDoc, retry: false });
   const { data: settings } = useQuery({
     queryKey: ["settings"],
-    queryFn: loadSettings,
+    queryFn: loadPublicSettings,
     retry: false,
   });
 
@@ -122,7 +122,7 @@ const Main = () => {
           <Summary
             summary={summary}
             valid={!!settings?.selectedSummarizer}
-            auto={settings?.general?.autoSummary}
+            auto={settings?.general?.autoSummary ?? false}
             meta={summarizerMeta(settings)}
           />
         </div>
