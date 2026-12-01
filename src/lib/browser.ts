@@ -84,19 +84,33 @@ const isFirefox = () => {
   return !!browser.menus;
 };
 
+const openOptionsPage = () => {
+  chrome.runtime.openOptionsPage();
+};
+
 // This is workaround for Firefox doesn't show options by default.
-export const createOptionsButton = () => {
+// A background restart re-runs this, so the menu is replaced and the
+// click handler is registered only once.
+export const createOptionsButton = async () => {
   if (!isFirefox()) {
     return;
   }
 
-  let r = browser.menus.create({
+  const menus = browser.menus;
+
+  if (!menus.onClicked.hasListener(openOptionsPage)) {
+    menus.onClicked.addListener(openOptionsPage);
+  }
+
+  try {
+    await menus.remove("open_settings");
+  } catch (e) {
+    // Firefox rejects when the menu is not there yet.
+  }
+
+  await menus.create({
     id: "open_settings",
     title: "Options",
     contexts: ["action"],
-  });
-
-  browser.menus.onClicked.addListener(() => {
-    chrome.runtime.openOptionsPage();
   });
 };

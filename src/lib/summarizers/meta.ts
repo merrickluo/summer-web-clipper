@@ -1,4 +1,4 @@
-import type { Settings } from "@lib/settings";
+import type { PublicSettings, Settings } from "@lib/settings";
 
 export interface SummaryMeta {
   id: string;
@@ -53,7 +53,7 @@ export const requireModel = (
 };
 
 export const summarizerMeta = (
-  settings?: Settings,
+  settings?: Settings | PublicSettings,
 ): SummaryMeta | undefined => {
   const id = settings?.selectedSummarizer;
   const provider = id ? providerDefaults[id] : undefined;
@@ -62,8 +62,11 @@ export const summarizerMeta = (
     return undefined;
   }
 
-  const model =
-    configuredModel(settings?.summarizers?.[id]) ?? provider.model;
+  const publicModel =
+    "selectedModel" in settings ? configuredModel({ model: settings.selectedModel }) : undefined;
+  const summarizerModel =
+    "summarizers" in settings ? configuredModel(settings.summarizers?.[id]) : undefined;
+  const model = publicModel ?? summarizerModel ?? provider.model;
 
   return model ? { id, name: provider.name, model } : { id, name: provider.name };
 };

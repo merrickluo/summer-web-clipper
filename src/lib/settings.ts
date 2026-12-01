@@ -129,6 +129,39 @@ export const loadSettings = async (): Promise<Settings> => {
   return (await localStorageGet()) as Settings;
 };
 
+export interface PublicSettings {
+  selectedSummarizer?: string;
+  selectedModel?: string;
+  general: {
+    autoSummary?: boolean;
+  };
+}
+
+const publicString = (value: unknown) =>
+  typeof value === "string" ? value : undefined;
+
+const publicBoolean = (value: unknown) =>
+  typeof value === "boolean" ? value : undefined;
+
+export const publicSettings = (settings?: Settings | null): PublicSettings => {
+  const selectedSummarizer = publicString(settings?.selectedSummarizer);
+  const selectedModel = selectedSummarizer
+    ? publicString(settings?.summarizers?.[selectedSummarizer]?.model)
+    : undefined;
+
+  return {
+    selectedSummarizer,
+    ...(selectedModel !== undefined ? { selectedModel } : {}),
+    general: {
+      autoSummary: publicBoolean(settings?.general?.autoSummary),
+    },
+  };
+};
+
+export const loadPublicSettings = async (): Promise<PublicSettings> => {
+  return publicSettings(await loadSettings());
+};
+
 const saveSettings = async (settings: Settings) => {
   return localStorageSet(settings);
 };

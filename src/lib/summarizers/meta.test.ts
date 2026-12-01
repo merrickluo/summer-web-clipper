@@ -59,6 +59,20 @@ describe("summarizerMeta", () => {
       name: "OpenAI Compatible",
     });
   });
+
+  test("reads selectedModel from PublicSettings without requiring secrets", () => {
+    expect(
+      summarizerMeta({
+        selectedSummarizer: "openai",
+        selectedModel: "gpt-4o-mini",
+        general: { autoSummary: true },
+      }),
+    ).toEqual({
+      id: "openai",
+      name: "OpenAI Compatible",
+      model: "gpt-4o-mini",
+    });
+  });
 });
 
 describe("formatSummaryMeta", () => {
