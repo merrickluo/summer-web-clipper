@@ -1,8 +1,14 @@
+import { SyntheticEvent, useMemo } from "react";
+
 import { SettingsFormProps } from "@components/types";
-import { SyntheticEvent } from "react";
+import { platformShortcut } from "@lib/shortcut";
 
 const GeneralSettings = ({ settings, dispatch }: SettingsFormProps) => {
   const { general } = settings;
+  const shortcut = useMemo(
+    () => platformShortcut(globalThis.navigator?.userAgent ?? ""),
+    [],
+  );
 
   const handleChangeAutoSummary = (event: SyntheticEvent<HTMLInputElement>) => {
     dispatch({
@@ -22,6 +28,12 @@ const GeneralSettings = ({ settings, dispatch }: SettingsFormProps) => {
         />
         <span className="swc:text-base">Auto Generate Summary on Open</span>
       </label>
+      <div className="swc:flex swc:items-center swc:justify-between swc:mt-4">
+        <span className="swc:text-base">Keyboard shortcut</span>
+        <kbd className="swc:text-sm swc:font-mono swc:border swc:border-gray-300 swc:rounded-md swc:px-2 swc:py-1 swc:bg-gray-100">
+          {shortcut}
+        </kbd>
+      </div>
     </fieldset>
   );
 };
