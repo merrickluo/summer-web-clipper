@@ -32,6 +32,21 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
       </legend>
 
       <label className="floating-label mt-4">
+        <span>API Key</span>
+        <input
+          type="password"
+          id="apikey"
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            setApikey(value);
+            updateOpenAI({ apikey: value });
+          }}
+          className="input w-full"
+          defaultValue={openai.apikey || ""}
+        />
+      </label>
+
+      <label className="floating-label mt-4">
         <span>Summary Language</span>
         <select
           defaultValue={openai.language}
@@ -80,21 +95,6 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
         baseurl={baseurl}
         onChange={(model) => updateOpenAI({ model })}
       />
-
-      <label className="floating-label mt-4">
-        <span>API Key</span>
-        <input
-          type="password"
-          id="apikey"
-          onChange={(event) => {
-            const value = event.currentTarget.value;
-            setApikey(value);
-            updateOpenAI({ apikey: value });
-          }}
-          className="input w-full"
-          defaultValue={openai.apikey || ""}
-        />
-      </label>
 
       <p className="text-sm text-gray-500 mt-2">
         <span>Find your API Key in the</span>

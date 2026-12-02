@@ -9,7 +9,10 @@ describe("OpenAISettings", () => {
     );
 
     expect(html).toMatch(
-      /<label class="floating-label mt-4"><span>API Key<\/span><input[^>]*id="apikey"[^>]*\/><\/label><p /,
+      /<label class="floating-label mt-4"><span>API Key<\/span><input[^>]*id="apikey"[^>]*\/><\/label>/,
+    );
+    expect(html).toContain(
+      '<p class="text-sm text-gray-500 mt-2"><span>Find your API Key',
     );
   });
 

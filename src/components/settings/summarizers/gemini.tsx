@@ -35,6 +35,18 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
       <legend className="fieldset-legend text-muted">Gemini</legend>
 
       <label className="floating-label mt-4">
+        <span>API Key</span>
+
+        <input
+          type="password"
+          id="apikey"
+          onChange={handleSetApikey}
+          className="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+          defaultValue={gemini.apikey || ""}
+        ></input>
+      </label>
+
+      <label className="floating-label mt-4">
         <span>Base URL</span>
         <input
           type="text"
@@ -55,18 +67,6 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
         <datalist id="gemini-baseurl-options">
           <option key={DEFAULT_GEMINI_BASEURL} value={DEFAULT_GEMINI_BASEURL} />
         </datalist>
-      </label>
-
-      <label className="floating-label mt-4">
-        <span>API Key</span>
-
-        <input
-          type="password"
-          id="apikey"
-          onChange={handleSetApikey}
-          className="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
-          defaultValue={gemini.apikey || ""}
-        ></input>
       </label>
 
       <ModelInput
