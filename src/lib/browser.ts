@@ -48,6 +48,23 @@ export const localStorageSet = (data: any) => {
   return chrome.storage.local.set(data);
 };
 
+export const onLocalStorageChanged = (callback: () => void): (() => void) => {
+  const onChanged =
+    typeof chrome !== "undefined" ? chrome.storage?.onChanged : undefined;
+  if (!onChanged) {
+    return () => {};
+  }
+
+  const listener = (_changes: Record<string, unknown>, areaName: string) => {
+    if (areaName === "local") {
+      callback();
+    }
+  };
+
+  onChanged.addListener(listener);
+  return () => onChanged.removeListener(listener);
+};
+
 export type InjectionOutcome = "toggled" | "injected";
 
 // Reuse the running content script when possible, otherwise boot it.

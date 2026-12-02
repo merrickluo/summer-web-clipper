@@ -54,8 +54,9 @@ describe("Summary meta line", () => {
     expect(html).toContain("Generating summary");
   });
 
-  test("shows the metadata returned with the summary", () => {
+  test("prefers the current settings model over prior summary metadata", () => {
     const html = render({
+      meta: claude,
       summary: result({
         isFetched: true,
         data: {
@@ -65,8 +66,27 @@ describe("Summary meta line", () => {
       }),
     });
 
+    expect(html).toContain("Claude AI \u00b7 claude-haiku-4-5-20251001");
+    expect(html).not.toContain("Gemini");
+    expect(html).toContain("A summary.");
+  });
+
+  test("falls back to summary metadata when settings meta is absent", () => {
+    const html = renderToStaticMarkup(
+      <Summary
+        summary={result({
+          isFetched: true,
+          data: {
+            summary: "A summary.",
+            meta: { id: "gemini", name: "Gemini", model: "gemini-3.5-flash-lite" },
+          },
+        })}
+        valid={true}
+        auto={true}
+      />,
+    );
+
     expect(html).toContain("Gemini \u00b7 gemini-3.5-flash-lite");
-    expect(html).not.toContain("Claude AI");
     expect(html).toContain("A summary.");
   });
 
@@ -77,6 +97,40 @@ describe("Summary meta line", () => {
 
     expect(html).toContain("Claude AI \u00b7 claude-haiku-4-5-20251001");
     expect(html).toContain("Claude API request failed (401)");
+  });
+
+  test("shows the current settings model while regenerating over a prior summary", () => {
+    const html = render({
+      meta: claude,
+      summary: result({
+        isFetched: true,
+        isFetching: true,
+        data: {
+          summary: "Old summary.",
+          meta: { id: "gemini", name: "Gemini", model: "gemini-3.5-flash-lite" },
+        },
+      }),
+    });
+
+    expect(html).toContain("Claude AI \u00b7 claude-haiku-4-5-20251001");
+    expect(html).not.toContain("Gemini");
+  });
+
+  test("shows the current settings model when a retry fails after a prior summary", () => {
+    const html = render({
+      meta: claude,
+      summary: result({
+        isFetched: true,
+        error: new Error("Claude API request failed (401)"),
+        data: {
+          summary: "Old summary.",
+          meta: { id: "gemini", name: "Gemini", model: "gemini-3.5-flash-lite" },
+        },
+      }),
+    });
+
+    expect(html).toContain("Claude AI \u00b7 claude-haiku-4-5-20251001");
+    expect(html).not.toContain("Gemini");
   });
 });
 

@@ -55,6 +55,7 @@ const Main = () => {
     queryKey: ["settings"],
     queryFn: loadPublicSettings,
     retry: false,
+    refetchOnMount: "always",
   });
 
   const summary = useQuery({

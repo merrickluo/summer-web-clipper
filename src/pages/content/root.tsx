@@ -6,7 +6,7 @@ import CollapsedBadge from "@components/collapsed_badge";
 import Header from "@components/header";
 import IconButton from "@components/icon_button";
 import Overlay from "@components/overlay";
-import { sendMessage } from "@lib/browser";
+import { onLocalStorageChanged, sendMessage } from "@lib/browser";
 import {
   clampOverlaySize,
   loadStoredOverlaySize,
@@ -67,6 +67,12 @@ const Root = () => {
   }, []);
 
   useEffect(() => {
+    return onLocalStorageChanged(() => {
+      void queryClient.invalidateQueries({ queryKey: ["settings"] });
+    });
+  }, []);
+
+  useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -76,6 +82,7 @@ const Root = () => {
       return;
     }
 
+    void queryClient.invalidateQueries({ queryKey: ["settings"] });
     void refreshDocument();
   }, [hidden, refreshDocument]);
 
