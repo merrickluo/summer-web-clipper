@@ -26,7 +26,7 @@ const browserSettings = {
     background: {
       service_worker: "dist/background.js",
     },
-    optional_host_permissions: ["*://api.anthropic.com/*"],
+    optional_host_permissions: ["*://api.anthropic.com/*", "*://opencode.ai/*"],
     commands: {
       _execute_action: {
         suggested_key: {
@@ -49,7 +49,7 @@ const browserSettings = {
         },
       },
     },
-    optional_permissions: ["*://api.anthropic.com/*"],
+    optional_permissions: ["*://api.anthropic.com/*", "*://opencode.ai/*"],
     browser_specific_settings: {
       gecko: {
         id: process.env.FIREFOX_ADDON_ID || "smc@luois.ninja",
