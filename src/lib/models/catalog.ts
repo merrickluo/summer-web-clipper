@@ -25,6 +25,8 @@ export const GEMINI_MODELS: string[] = [
 
 export const DEFAULT_GEMINI_MODEL = GEMINI_MODELS[0];
 
+export const DEFAULT_GEMINI_BASEURL = "https://generativelanguage.googleapis.com";
+
 export const OPENAI_PROVIDERS: OpenAIProviderPreset[] = [
   {
     baseurl: "https://api.openai.com",

@@ -13,6 +13,7 @@ export type SettingsActionType =
   | "summarizers/claude/setApikey"
   | "summarizers/claude/setClaudeModel"
   | "summarizers/gemini/setApikey"
+  | "summarizers/gemini/setBaseurl"
   | "summarizers/gemini/setGeminiModel"
   | "summarizers/openai/update"
   | "exporters/orgmode/setTemplate";
@@ -77,6 +78,19 @@ export const updateSettings = async (
           gemini: {
             ...settings.summarizers?.gemini,
             apikey: action.payload as string,
+          },
+        },
+      };
+
+      break;
+    case "summarizers/gemini/setBaseurl":
+      settings = {
+        ...settings,
+        summarizers: {
+          ...settings.summarizers,
+          gemini: {
+            ...settings.summarizers?.gemini,
+            baseurl: action.payload as string,
           },
         },
       };

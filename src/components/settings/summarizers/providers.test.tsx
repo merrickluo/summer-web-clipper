@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { DEFAULT_GEMINI_BASEURL } from "@lib/models/catalog";
 import ClaudeSettings from "./claude";
 import GeminiSettings from "./gemini";
 import OpenAISettings from "./openai";
@@ -30,6 +31,31 @@ describe("GeminiSettings", () => {
     expect(html).toContain('<option value="gemini-4-hydrogen">');
     expect(html).toContain('<option value="gemini-4-argon">');
     expect(html).toContain("Refresh");
+  });
+
+  test("defaults the base URL input to the official endpoint", () => {
+    const html = renderToStaticMarkup(
+      <GeminiSettings settings={{}} dispatch={jest.fn()} />,
+    );
+
+    expect(html).toContain(`value="${DEFAULT_GEMINI_BASEURL}"`);
+    expect(html).toContain(`placeholder="${DEFAULT_GEMINI_BASEURL}"`);
+  });
+
+  test("keeps a stored base URL override in the input", () => {
+    const html = renderToStaticMarkup(
+      <GeminiSettings
+        settings={{
+          summarizers: {
+            gemini: { baseurl: "https://gemini-proxy.test" },
+          },
+        }}
+        dispatch={jest.fn()}
+      />,
+    );
+
+    expect(html).toContain('value="https://gemini-proxy.test"');
+    expect(html).not.toContain(`value="${DEFAULT_GEMINI_BASEURL}"`);
   });
 });
 

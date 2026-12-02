@@ -1,11 +1,18 @@
 import { SettingsFormProps } from "@src/components/types";
-import { DEFAULT_GEMINI_MODEL, GEMINI_MODELS } from "@lib/models/catalog";
+import {
+  DEFAULT_GEMINI_BASEURL,
+  DEFAULT_GEMINI_MODEL,
+  GEMINI_MODELS,
+} from "@lib/models/catalog";
 import { SyntheticEvent, useState } from "react";
 import { ModelInput } from "./model_input";
 
 const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
   const { summarizers: { gemini = {} } = {} } = settings;
   const [apikey, setApikey] = useState<string>(gemini.apikey || "");
+  const [baseurl, setBaseurl] = useState<string>(
+    gemini.baseurl || DEFAULT_GEMINI_BASEURL,
+  );
 
   const handleSetApikey = (event: SyntheticEvent<HTMLInputElement>) => {
     const value = event.currentTarget.value;
@@ -28,6 +35,25 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
       <legend className="fieldset-legend text-muted">Gemini</legend>
 
       <label className="floating-label mt-4">
+        <span>Base URL</span>
+        <input
+          type="text"
+          placeholder={DEFAULT_GEMINI_BASEURL}
+          defaultValue={baseurl}
+          onChange={(event) => {
+            const value = event.currentTarget.value || DEFAULT_GEMINI_BASEURL;
+            setBaseurl(value);
+            dispatch({
+              type: "summarizers/gemini/setBaseurl",
+              payload: value,
+            });
+          }}
+          className="input w-full"
+          autoComplete="off"
+        />
+      </label>
+
+      <label className="floating-label mt-4">
         <span>API Key</span>
 
         <input
@@ -45,6 +71,7 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
         defaultValue={gemini.model || DEFAULT_GEMINI_MODEL}
         builtinModels={GEMINI_MODELS}
         apikey={apikey}
+        baseurl={baseurl}
         onChange={handleSetGeminiModel}
       />
 

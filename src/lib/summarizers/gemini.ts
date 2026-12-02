@@ -1,17 +1,22 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { DEFAULT_GEMINI_BASEURL } from "@lib/models/catalog";
 import { Doc } from "@lib/readbility";
 import { requireModel } from "./meta";
 import { REQUEST_TIMEOUT_MS } from "../http";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 const getCompletion = async (
+  baseurl: string,
   apikey: string,
   model: string,
   language: string,
   content: string
 ): Promise<string> => {
   const genAI = new GoogleGenerativeAI(apikey);
-  const generativeModel = genAI.getGenerativeModel({ model });
+  const generativeModel = genAI.getGenerativeModel(
+    { model },
+    { baseUrl: baseurl },
+  );
 
   const result = await generativeModel.generateContent(
     {
@@ -38,8 +43,15 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
   }
 
   const model = requireModel("gemini", options);
+  const baseurl = options.baseurl || DEFAULT_GEMINI_BASEURL;
   const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
-  return await getCompletion(options.apikey, model, doc.language, sanitized);
+  return await getCompletion(
+    baseurl,
+    options.apikey,
+    model,
+    doc.language,
+    sanitized,
+  );
 };
 
 export default {
