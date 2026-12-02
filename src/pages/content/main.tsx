@@ -142,7 +142,7 @@ const Main = () => {
         <div className="swc:text-base swc:bg-white swc:p-2 swc:rounded-lg swc:border-1 swc:border-gray-300">
           <Summary
             summary={summary}
-            valid={!!settings?.selectedSummarizer}
+            valid={!!summarizerMeta(settings)}
             auto={settings?.general?.autoSummary ?? false}
             meta={summarizerMeta(settings)}
           />

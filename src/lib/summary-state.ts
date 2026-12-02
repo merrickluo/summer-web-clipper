@@ -18,6 +18,7 @@ const CONFIG_ERROR_PATTERNS = [
   /api key not set/i,
   /not properly configured/i,
   /no model configured/i,
+  /no available summarizer/i,
 ];
 
 export const isConfigError = (message: string | undefined): boolean =>

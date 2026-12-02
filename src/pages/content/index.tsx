@@ -25,7 +25,7 @@ const init = () => {
   if (!contentRoot) {
     contentRoot = document.createElement("div");
     contentRoot.id = rootId;
-    document.body.appendChild(contentRoot);
+    (document.body ?? document.documentElement).appendChild(contentRoot);
   }
 
   createRoot(contentRoot).render(<Root />);

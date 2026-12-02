@@ -88,6 +88,7 @@ describe("isConfigError", () => {
       ),
     ).toBe(true);
     expect(isConfigError("no model configured for claude")).toBe(true);
+    expect(isConfigError("no available summarizer")).toBe(true);
   });
 
   test("does not match unrelated errors", () => {

@@ -6,7 +6,7 @@ export interface ContentMessage {
 declare const browser: any;
 
 export interface BackgroundMessage {
-  action: "summarize" | "export";
+  action: "summarize" | "export" | "open_options";
   payload?: any;
 }
 

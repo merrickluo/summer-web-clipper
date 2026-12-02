@@ -98,12 +98,14 @@ describe("Summary states", () => {
     expect(html).toContain("swc:whitespace-pre-line");
   });
 
-  test("offers settings when no provider is selected", () => {
+  test("stacks Open settings left-aligned below the message", () => {
     const html = render({ valid: false });
 
+    expect(html).toContain("swc:flex-col swc:items-start");
     expect(html).toContain("No summary provider selected");
     expect(html).toContain('aria-label="Open settings"');
     expect(html).toContain("Open settings");
+    expect(html).not.toContain("swc:text-red-600");
   });
 
   test("offers settings for a missing api key error", () => {
@@ -112,6 +114,8 @@ describe("Summary states", () => {
     });
 
     expect(html).toContain("Claude API key not set");
+    expect(html).toContain("swc:bg-rose-50");
+    expect(html).toContain("swc:text-rose-800");
     expect(html).toContain('aria-label="Open settings"');
   });
 
@@ -121,6 +125,8 @@ describe("Summary states", () => {
     });
 
     expect(html).toContain("Claude API request failed (401)");
+    expect(html).toContain("swc:bg-rose-50");
+    expect(html).toContain("swc:text-rose-800");
     expect(html).not.toContain("Open settings");
   });
 });

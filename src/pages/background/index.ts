@@ -83,6 +83,9 @@ const handleMessageAsync = async (
           summary: msg.payload.summary,
         });
         break;
+      case "open_options":
+        await chrome.runtime.openOptionsPage();
+        break;
     }
 
     sendResponse({ type: "success", payload });

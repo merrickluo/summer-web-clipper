@@ -25,7 +25,9 @@ const SummarySettings = ({ settings, dispatch }: SettingsFormProps) => {
             onChange={handleSelectSummarizer}
             defaultValue={selected?.id}
           >
-            <option key="empty">Select provider</option>
+            <option key="empty" value="">
+              Select provider
+            </option>
             {availableSummarizers.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}

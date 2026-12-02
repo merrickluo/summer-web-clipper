@@ -43,6 +43,12 @@ describe("Claude summarizer", () => {
     expect(JSON.parse(init.body).system).toContain("in de");
   });
 
+  test("rejects with a clear error when options are undefined", async () => {
+    await expect(ClaudeSummarizer.summarize(doc, undefined)).rejects.toThrow(
+      "Claude API key not set",
+    );
+  });
+
   test("rejects with the status and body for a failed request", async () => {
     fetchMock.mockResolvedValue(new Response("invalid api key", { status: 401 }));
 
