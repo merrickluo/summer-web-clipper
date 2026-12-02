@@ -6,6 +6,7 @@ import CollapsedBadge from "@components/collapsed_badge";
 import Header from "@components/header";
 import IconButton from "@components/icon_button";
 import Overlay from "@components/overlay";
+import { sendMessage } from "@lib/browser";
 import {
   clampOverlaySize,
   loadStoredOverlaySize,
@@ -163,7 +164,7 @@ const Root = () => {
       <IconButton
         label="Open settings"
         onClick={() => {
-          void chrome.runtime.openOptionsPage();
+          void sendMessage({ action: "open_options" });
         }}
       >
         <AiOutlineSetting className="swc:w-5 swc:h-5" />
