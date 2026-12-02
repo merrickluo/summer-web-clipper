@@ -17,7 +17,7 @@ const OrgModeSettings = ({ settings, dispatch }: SettingsFormProps) => {
         Org Mode
       </legend>
 
-      <label className="swc:floating-label">
+      <label className="swc:floating-label swc:mt-4">
         <span>Template</span>
         <textarea
           id="template"
@@ -28,6 +28,12 @@ const OrgModeSettings = ({ settings, dispatch }: SettingsFormProps) => {
           defaultValue={orgmode.template || ""}
         ></textarea>
       </label>
+      <p className="swc:text-sm swc:text-secondary swc:mt-2">
+        <span>Supported variables: </span>
+        <code className="swc:font-mono">
+          {"{{url}} {{title}} {{text}} {{summary}}"}
+        </code>
+      </p>
     </fieldset>
   );
 };
