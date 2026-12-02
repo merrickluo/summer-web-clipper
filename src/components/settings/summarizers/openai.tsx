@@ -132,38 +132,38 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           }
           className="input w-full"
           defaultValue={openai.apikey || ""}
-        ></input>
-
-        <p className="text-sm text-gray-500 mt-2">
-          <span>Find your API Key in the</span>
-          <a
-            className="underline hover:text-blue-600 ml-1"
-            href="https://platform.openai.com/account/api-keys"
-            target="_blank"
-          >
-            OpenAI Account Settings
-          </a>{" "}
-          or
-          <a
-            className="underline hover:text-blue-600 ml-1"
-            href="https://console.groq.com/keys"
-            target="_blank"
-          >
-            Groq Dashboard
-          </a>{" "}
-          or
-          <a
-            className="underline hover:text-blue-600 ml-1"
-            href="https://console.mistral.ai/api-keys/"
-            target="_blank"
-          >
-            Mistral Console
-          </a>
-          <span>.</span>
-        </p>
+        />
       </label>
 
-      <div className="mt-4">
+      <p className="text-sm text-gray-500 mt-2">
+        <span>Find your API Key in the</span>
+        <a
+          className="underline hover:text-blue-600 ml-1"
+          href="https://platform.openai.com/account/api-keys"
+          target="_blank"
+        >
+          OpenAI Account Settings
+        </a>{" "}
+        or
+        <a
+          className="underline hover:text-blue-600 ml-1"
+          href="https://console.groq.com/keys"
+          target="_blank"
+        >
+          Groq Dashboard
+        </a>{" "}
+        or
+        <a
+          className="underline hover:text-blue-600 ml-1"
+          href="https://console.mistral.ai/api-keys/"
+          target="_blank"
+        >
+          Mistral Console
+        </a>
+        <span>.</span>
+      </p>
+
+      <div className="mt-4 flex flex-col gap-1">
         <span className="label">Service Tier</span>
         <div className="join">
           {serviceTiers.map(({ label, value }) => (
