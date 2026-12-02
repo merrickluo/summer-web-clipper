@@ -10,7 +10,8 @@ const getCompletion = async (
   apikey: string,
   model: string,
   language: string,
-  content: string
+  content: string,
+  timeoutMs: number
 ): Promise<string> => {
   const genAI = new GoogleGenerativeAI(apikey);
   const generativeModel = genAI.getGenerativeModel(
@@ -32,7 +33,7 @@ const getCompletion = async (
       ],
       systemInstruction: systemPrompt(language),
     },
-    { baseUrl: baseurl, timeout: options.timeoutMs ?? REQUEST_TIMEOUT_MS },
+    { baseUrl: baseurl, timeout: timeoutMs },
   );
   return result.response.text();
 };
@@ -46,7 +47,14 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
   const baseurl = options.baseurl || DEFAULT_GEMINI_BASEURL;
   const language = options.language || doc.language;
   const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
-  return await getCompletion(baseurl, options.apikey, model, language, sanitized);
+  return await getCompletion(
+    baseurl,
+    options.apikey,
+    model,
+    language,
+    sanitized,
+    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
+  );
 };
 
 export default {

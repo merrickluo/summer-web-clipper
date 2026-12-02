@@ -1,3 +1,4 @@
+import { REQUEST_TIMEOUT_MS } from "../http";
 import { getCompletion } from "./openai";
 
 const originalFetch = globalThis.fetch;
@@ -21,7 +22,7 @@ describe("getCompletion", () => {
     );
 
     await expect(
-      getCompletion(baseurl, "key", "model", messages),
+      getCompletion(baseurl, "key", "model", messages, REQUEST_TIMEOUT_MS),
     ).resolves.toBe("hi");
     expect(fetchMock.mock.calls[0][0]).toBe(
       `${baseurl}/v1/chat/completions`,
@@ -35,7 +36,7 @@ describe("getCompletion", () => {
     );
 
     await expect(
-      getCompletion(baseurl, "key", "model", messages),
+      getCompletion(baseurl, "key", "model", messages, REQUEST_TIMEOUT_MS),
     ).rejects.toThrow(
       new Error("OpenAI-compatible request failed (401): invalid api key"),
     );
@@ -46,7 +47,7 @@ describe("getCompletion", () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify(body)));
 
     await expect(
-      getCompletion(baseurl, "key", "model", messages),
+      getCompletion(baseurl, "key", "model", messages, REQUEST_TIMEOUT_MS),
     ).rejects.toThrow(
       new Error(
         `OpenAI-compatible response is missing message content: ${JSON.stringify(body)}`,

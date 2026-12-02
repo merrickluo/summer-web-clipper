@@ -18,7 +18,7 @@ const post = async (
   url: string,
   apikey: string,
   payload: any = {},
-  timeoutMs: number = REQUEST_TIMEOUT_MS,
+  timeoutMs: number,
 ): Promise<Response> => {
   const body = JSON.stringify(payload);
   const headers: Record<string, string> = {
@@ -56,7 +56,7 @@ export const getCompletion = async (
   apikey: string,
   model: string,
   messages: ChatMessage[],
-  timeoutMs: number = REQUEST_TIMEOUT_MS,
+  timeoutMs: number,
 ): Promise<string> => {
   const payload: Record<string, unknown> = { model, messages };
   const url = baseurl + "/v1/chat/completions";
