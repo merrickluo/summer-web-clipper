@@ -26,7 +26,7 @@ describe("GeminiSettings", () => {
       <GeminiSettings settings={{}} dispatch={jest.fn()} />,
     );
 
-    expect(html).toContain('value="gemini-3.5-flash-lite"');
+    expect(html).toContain('value="gemini-4-hydrogen"');
     expect(html).toContain('<option value="gemini-3.8-flash">');
     expect(html).toContain('<option value="gemini-4-hydrogen">');
     expect(html).toContain('<option value="gemini-4-argon">');
@@ -55,7 +55,6 @@ describe("GeminiSettings", () => {
     );
 
     expect(html).toContain('value="https://gemini-proxy.test"');
-    expect(html).not.toContain(`value="${DEFAULT_GEMINI_BASEURL}"`);
   });
 });
 

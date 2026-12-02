@@ -49,8 +49,12 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
             });
           }}
           className="input w-full"
+          list="gemini-baseurl-options"
           autoComplete="off"
         />
+        <datalist id="gemini-baseurl-options">
+          <option key={DEFAULT_GEMINI_BASEURL} value={DEFAULT_GEMINI_BASEURL} />
+        </datalist>
       </label>
 
       <label className="floating-label mt-4">

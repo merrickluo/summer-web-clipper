@@ -10,7 +10,7 @@ import {
 describe("model catalog", () => {
   test("provides updated built-in defaults for Claude and Gemini", () => {
     expect(DEFAULT_CLAUDE_MODEL).toBe("claude-haiku-5-5");
-    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
+    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-4-hydrogen");
     expect(CLAUDE_MODELS).toEqual([
       "claude-haiku-5-5",
       "claude-sonnet-5-5",
