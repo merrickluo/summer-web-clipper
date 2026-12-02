@@ -1,4 +1,4 @@
-import { fetchWithTimeout, readJsonResponse } from "../http";
+import { REQUEST_TIMEOUT_MS, fetchWithTimeout, readJsonResponse } from "../http";
 
 // OpenCode Go wants a stable session id per conversation,
 // derive it from the request body: text and model-id.
@@ -18,6 +18,7 @@ const post = async (
   url: string,
   apikey: string,
   payload: any = {},
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
 ): Promise<Response> => {
   const body = JSON.stringify(payload);
   const headers: Record<string, string> = {
@@ -37,6 +38,7 @@ const post = async (
       body,
     },
     "OpenAI-compatible",
+    timeoutMs,
   );
 };
 
@@ -54,10 +56,11 @@ export const getCompletion = async (
   apikey: string,
   model: string,
   messages: ChatMessage[],
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
 ): Promise<string> => {
   const payload: Record<string, unknown> = { model, messages };
   const url = baseurl + "/v1/chat/completions";
-  const response = await post(url, apikey, payload);
+  const response = await post(url, apikey, payload, timeoutMs);
   const data = await readJsonResponse<ChatCompletion>(
     response,
     "OpenAI-compatible",

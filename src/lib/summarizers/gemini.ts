@@ -32,7 +32,7 @@ const getCompletion = async (
       ],
       systemInstruction: systemPrompt(language),
     },
-    { timeout: REQUEST_TIMEOUT_MS },
+    { baseUrl: baseurl, timeout: options.timeoutMs ?? REQUEST_TIMEOUT_MS },
   );
   return result.response.text();
 };

@@ -7,7 +7,7 @@ import {
 } from "@lib/browser";
 import { Doc } from "@lib/readbility";
 import { FetchModelsParams, refreshProviderModels } from "@lib/models/remote";
-import { loadSettings } from "@lib/settings";
+import { DEFAULT_TIMEOUT_SECONDS, loadSettings } from "@lib/settings";
 import { summarizerMeta } from "@lib/summarizers/meta";
 import OrgModeExporter from "@lib/exporters/orgmode";
 import ClaudeSummarizer from "@lib/summarizers/claude";
@@ -35,6 +35,8 @@ const doSummarize = async (doc: Doc) => {
   const summary = await summarizer.summarize(doc, {
     ...providerSettings,
     language: settings.general?.language ?? providerSettings.language,
+    timeoutMs:
+      (settings.general?.timeout ?? DEFAULT_TIMEOUT_SECONDS) * 1000,
   });
   const meta = summarizerMeta(settings);
 

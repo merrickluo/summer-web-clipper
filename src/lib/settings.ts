@@ -1,5 +1,7 @@
 import { localStorageGet, localStorageSet } from "./browser";
 
+export const DEFAULT_TIMEOUT_SECONDS = 30;
+
 export interface Settings {
   selectedSummarizer?: string;
   summarizers?: Record<string, any>;
@@ -10,6 +12,7 @@ export interface Settings {
 export type SettingsActionType =
   | "general/setAutoSummary"
   | "general/setLanguage"
+  | "general/setTimeout"
   | "summarizers/select"
   | "summarizers/claude/setApikey"
   | "summarizers/claude/setClaudeModel"
@@ -44,6 +47,15 @@ export const updateSettings = async (
         general: {
           ...settings.general,
           language: action.payload as string,
+        },
+      };
+      break;
+    case "general/setTimeout":
+      settings = {
+        ...settings,
+        general: {
+          ...settings.general,
+          timeout: action.payload as number,
         },
       };
       break;
