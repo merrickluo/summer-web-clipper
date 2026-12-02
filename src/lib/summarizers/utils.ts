@@ -5,11 +5,11 @@
 
 export const systemPrompt = (
   language: string
-) => `As a professional summarizer, create a concise and comprehensive summary of the provided text, be it an article, post, conversation, or passage, while adhering to these guidelines:
-- Outline and details: Craft a summary that is detailed, thorough, in-depth, and complex, while maintaining clarity and conciseness.
-- Contextualization: Incorporate the most relevant ideas and essential information, eliminating extraneous language and focusing on critical aspects.
-- Solidifying: Rely strictly on the provided text, without including external information.
-- Output: Format the summary in clean Markdown (using headings, bullet lists, or bold text where helpful) for easy scanning in ${language}`;
+) => `Summarize the provided text concisely in ${language} while adhering to these guidelines:
+- Length: Keep the summary short and scannable—aim for a 1–2 sentence overview followed by 3–5 brief bullet points of the key takeaways (roughly 150–250 words total, or shorter for brief texts).
+- Focus: Capture only the core thesis and most important facts or conclusions; omit minor details, examples, and filler.
+- Accuracy: Rely strictly on the provided text, without including external information.
+- Output: Format the summary in clean Markdown (using bullet lists and bold text where helpful, avoiding unnecessary headings or subsections) in ${language}.`;
 
 export const sanitizeContent = (content: string, limit = 0): string => {
   const textSlices = content.replaceAll(/\s+/g, " ").split(" ");
