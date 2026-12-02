@@ -32,6 +32,6 @@ describe("Options", () => {
   });
 
   test("aligns the header icon with the nav column", () => {
-    expect(render()).toContain('class="swc:-ml-3"');
+    expect(render()).toContain('class="-ml-3"');
   });
 });

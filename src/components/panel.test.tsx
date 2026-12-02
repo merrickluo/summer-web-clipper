@@ -6,23 +6,23 @@ describe("Panel layout", () => {
   test("panel is a column that keeps its own height", () => {
     const html = renderToStaticMarkup(<Panel>content</Panel>);
 
-    expect(html).toContain("swc:flex");
-    expect(html).toContain("swc:flex-col");
-    expect(html).toContain("swc:h-full");
-    expect(html).toContain("swc:overflow-hidden");
+    expect(html).toContain("flex");
+    expect(html).toContain("flex-col");
+    expect(html).toContain("h-full");
+    expect(html).toContain("overflow-hidden");
   });
 
   test("body is the only scrolling region", () => {
     const html = renderToStaticMarkup(<PanelBody>summary</PanelBody>);
 
-    expect(html).toContain("swc:min-h-0");
-    expect(html).toContain("swc:flex-1");
-    expect(html).toContain("swc:overflow-y-auto");
+    expect(html).toContain("min-h-0");
+    expect(html).toContain("flex-1");
+    expect(html).toContain("overflow-y-auto");
   });
 
   test("footer keeps its size when content is long", () => {
     const html = renderToStaticMarkup(<PanelFooter>actions</PanelFooter>);
 
-    expect(html).toContain("swc:shrink-0");
+    expect(html).toContain("shrink-0");
   });
 });

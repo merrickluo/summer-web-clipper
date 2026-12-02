@@ -34,26 +34,19 @@ describe("toggleOrInjectContent", () => {
     expect(executeScriptMock).not.toHaveBeenCalled();
   });
 
-  test("injects the content styles and script when no content script responds", async () => {
+  test("injects only the content script when no content script responds", async () => {
     sendMessageMock.mockRejectedValue(
       new Error("Could not establish connection. Receiving end does not exist."),
     );
-    insertCSSMock.mockResolvedValue(undefined);
     executeScriptMock.mockResolvedValue([]);
 
     await expect(toggleOrInjectContent(42)).resolves.toBe("injected");
 
-    expect(insertCSSMock).toHaveBeenCalledWith({
-      target: { tabId: 42 },
-      files: ["dist/content.css"],
-    });
+    expect(insertCSSMock).not.toHaveBeenCalled();
     expect(executeScriptMock).toHaveBeenCalledWith({
       target: { tabId: 42 },
       files: ["dist/content.js"],
     });
-    expect(insertCSSMock.mock.invocationCallOrder[0]).toBeLessThan(
-      executeScriptMock.mock.invocationCallOrder[0],
-    );
   });
 });
 

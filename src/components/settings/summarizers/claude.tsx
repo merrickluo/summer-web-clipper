@@ -19,27 +19,27 @@ const ClaudeSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="swc:fieldset swc:mt-3">
-      <legend className="swc:fieldset-legend swc:text-secondary">
+    <fieldset className="fieldset mt-3">
+      <legend className="fieldset-legend text-muted">
         Claude AI
       </legend>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>API Key</span>
         <input
           type="password"
           id="apikey"
-          className="swc:input swc:w-full"
+          className="input w-full"
           onChange={handleSetApikey}
           defaultValue={claude.apikey || ""}
         />
       </label>
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>Model</span>
         <select
           defaultValue={claude.model}
           onChange={handleSetClaudeModel}
-          className="swc:select swc:select-bordered swc:w-full"
+          className="select select-bordered w-full"
         >
           {[
             "claude-haiku-4-5-20251001",
@@ -53,10 +53,10 @@ const ClaudeSettings = ({ settings, dispatch }: SettingsFormProps) => {
         </select>
       </label>
 
-      <p className="swc:text-sm swc:text-gray-500 swc:mt-2">
+      <p className="text-sm text-gray-500 mt-2">
         <span>Find your API Key in the</span>
         <a
-          className="swc:underline swc:hover:text-blue-600 swc:ml-1"
+          className="underline hover:text-blue-600 ml-1"
           href="https://console.anthropic.com/account/keys"
           target="_blank"
         >

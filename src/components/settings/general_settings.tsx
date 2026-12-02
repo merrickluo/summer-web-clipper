@@ -18,19 +18,19 @@ const GeneralSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="swc:fieldset">
-      <label className="swc:label swc:cursor-pointer">
+    <fieldset className="fieldset">
+      <label className="label cursor-pointer">
         <input
           type="checkbox"
-          className="swc:toggle"
+          className="toggle"
           defaultChecked={!!general?.autoSummary}
           onChange={handleChangeAutoSummary}
         />
-        <span className="swc:text-base">Auto Generate Summary on Open</span>
+        <span className="text-base">Auto Generate Summary on Open</span>
       </label>
-      <div className="swc:flex swc:items-center swc:justify-between swc:mt-4">
-        <span className="swc:text-base">Keyboard shortcut</span>
-        <kbd className="swc:text-sm swc:font-mono swc:border swc:border-gray-300 swc:rounded-md swc:px-2 swc:py-1 swc:bg-gray-100">
+      <div className="flex items-center justify-between mt-4">
+        <span className="text-base">Keyboard shortcut</span>
+        <kbd className="text-sm font-mono border border-gray-300 rounded-md px-2 py-1 bg-gray-100">
           {shortcut}
         </kbd>
       </div>

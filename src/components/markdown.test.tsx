@@ -39,10 +39,10 @@ describe("Markdown", () => {
     const html = render("- one\n  - nested\n- two\n\n1. first\n2. second");
 
     expect(html).toContain("<ul");
-    expect(html).toContain("swc:list-disc");
+    expect(html).toContain("list-disc");
     expect(html).toContain("nested");
     expect(html).toContain("<ol");
-    expect(html).toContain("swc:list-decimal");
+    expect(html).toContain("list-decimal");
     expect(html).toContain("first");
     expect(html).toContain("second");
   });

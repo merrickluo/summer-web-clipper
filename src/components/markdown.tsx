@@ -17,12 +17,12 @@ const sanitizeUrl = (href?: string): string | null => {
 };
 
 const HEADING_CLASSES: Record<number, string> = {
-  1: "swc:text-lg swc:font-bold swc:leading-snug",
-  2: "swc:text-base swc:font-semibold swc:leading-snug",
-  3: "swc:text-sm swc:font-semibold swc:leading-snug",
-  4: "swc:text-sm swc:font-medium",
-  5: "swc:text-xs swc:font-semibold",
-  6: "swc:text-xs swc:font-medium swc:text-gray-600",
+  1: "text-lg font-bold leading-snug",
+  2: "text-base font-semibold leading-snug",
+  3: "text-sm font-semibold leading-snug",
+  4: "text-sm font-medium",
+  5: "text-xs font-semibold",
+  6: "text-xs font-medium text-gray-600",
 };
 
 const renderHeading = (
@@ -87,7 +87,7 @@ const renderInlineToken = (token: Token, key: string): ReactNode => {
     case "strong": {
       const t = token as Tokens.Strong;
       return (
-        <strong key={key} className="swc:font-semibold">
+        <strong key={key} className="font-semibold">
           {renderInline(t.tokens, key)}
         </strong>
       );
@@ -105,7 +105,7 @@ const renderInlineToken = (token: Token, key: string): ReactNode => {
       return (
         <code
           key={key}
-          className="swc:rounded swc:bg-gray-100 swc:px-1 swc:py-0.5 swc:font-mono swc:text-xs"
+          className="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs"
         >
           {t.text}
         </code>
@@ -131,7 +131,7 @@ const renderInlineToken = (token: Token, key: string): ReactNode => {
           title={t.title ?? undefined}
           target="_blank"
           rel="noopener noreferrer"
-          className="swc:text-blue-600 swc:underline swc:hover:text-blue-800"
+          className="text-blue-600 underline hover:text-blue-800"
         >
           {label}
         </a>
@@ -161,7 +161,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
     case "paragraph": {
       const t = token as Tokens.Paragraph;
       return (
-        <p key={key} className="swc:leading-relaxed">
+        <p key={key} className="leading-relaxed">
           {renderInline(t.tokens, key)}
         </p>
       );
@@ -179,7 +179,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
       return (
         <blockquote
           key={key}
-          className="swc:border-l-2 swc:border-gray-300 swc:pl-3 swc:text-gray-600 swc:space-y-1.5"
+          className="border-l-2 border-gray-300 pl-3 text-gray-600 space-y-1.5"
         >
           {renderBlocks(t.tokens, key)}
         </blockquote>
@@ -190,14 +190,14 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
       const items = t.items.map((item, i) => {
         const itemKey = `${key}-i${i}`;
         return (
-          <li key={itemKey} className="swc:leading-relaxed">
+          <li key={itemKey} className="leading-relaxed">
             {item.task && (
               <input
                 type="checkbox"
                 checked={Boolean(item.checked)}
                 disabled
                 readOnly
-                className="swc:mr-1.5 swc:align-middle"
+                className="mr-1.5 align-middle"
               />
             )}
             {renderBlocks(item.tokens, itemKey)}
@@ -210,7 +210,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
           <ol
             key={key}
             start={typeof t.start === "number" && t.start !== 1 ? t.start : undefined}
-            className="swc:list-decimal swc:pl-5 swc:space-y-1"
+            className="list-decimal pl-5 space-y-1"
           >
             {items}
           </ol>
@@ -218,7 +218,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
       }
 
       return (
-        <ul key={key} className="swc:list-disc swc:pl-5 swc:space-y-1">
+        <ul key={key} className="list-disc pl-5 space-y-1">
           {items}
         </ul>
       );
@@ -228,25 +228,25 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
       return (
         <pre
           key={key}
-          className="swc:overflow-x-auto swc:rounded swc:bg-gray-100 swc:p-2 swc:font-mono swc:text-xs swc:leading-normal"
+          className="overflow-x-auto rounded bg-gray-100 p-2 font-mono text-xs leading-normal"
         >
           <code>{t.text}</code>
         </pre>
       );
     }
     case "hr":
-      return <hr key={key} className="swc:border-t swc:border-gray-200" />;
+      return <hr key={key} className="border-t border-gray-200" />;
     case "table": {
       const t = token as Tokens.Table;
       return (
-        <div key={key} className="swc:overflow-x-auto">
-          <table className="swc:w-full swc:border-collapse swc:text-xs">
+        <div key={key} className="overflow-x-auto">
+          <table className="w-full border-collapse text-xs">
             <thead>
-              <tr className="swc:border-b swc:border-gray-300">
+              <tr className="border-b border-gray-300">
                 {t.header.map((cell, i) => (
                   <th
                     key={`${key}-h${i}`}
-                    className="swc:px-2 swc:py-1 swc:text-left swc:font-semibold"
+                    className="px-2 py-1 text-left font-semibold"
                   >
                     {renderInline(cell.tokens, `${key}-h${i}`)}
                   </th>
@@ -257,10 +257,10 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
               {t.rows.map((row, r) => (
                 <tr
                   key={`${key}-r${r}`}
-                  className="swc:border-b swc:border-gray-200"
+                  className="border-b border-gray-200"
                 >
                   {row.map((cell, c) => (
-                    <td key={`${key}-r${r}-c${c}`} className="swc:px-2 swc:py-1">
+                    <td key={`${key}-r${r}-c${c}`} className="px-2 py-1">
                       {renderInline(cell.tokens, `${key}-r${r}-c${c}`)}
                     </td>
                   ))}
@@ -274,7 +274,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
     case "html":
     default:
       return (
-        <p key={key} className="swc:leading-relaxed">
+        <p key={key} className="leading-relaxed">
           {token.raw}
         </p>
       );
@@ -283,7 +283,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
 
 const Markdown = ({ text }: { text: string }) => {
   const tokens = marked.lexer(text, { gfm: true, breaks: true });
-  return <div className="swc:space-y-2 swc:break-words">{renderBlocks(tokens, "md")}</div>;
+  return <div className="space-y-2 break-words">{renderBlocks(tokens, "md")}</div>;
 };
 
 export default Markdown;

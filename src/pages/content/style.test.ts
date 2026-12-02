@@ -2,12 +2,31 @@ import fs from "fs";
 import path from "path";
 
 describe("content stylesheet", () => {
-  test("does not include the daisyui plugin", () => {
-    const css = fs.readFileSync(
+  const readCss = () =>
+    fs.readFileSync(
       path.join(process.cwd(), "src/pages/content/style.css"),
       "utf8",
     );
 
-    expect(css).not.toContain('@plugin "daisyui"');
+  test("does not include the daisyui plugin", () => {
+    expect(readCss()).not.toContain('@plugin "daisyui"');
+  });
+
+  test("resets inherited styles on :host for Shadow DOM isolation", () => {
+    const css = readCss();
+    expect(css).toMatch(/:host\s*\{[^}]*all:\s*initial/);
+  });
+
+  test("imports tailwindcss directly without nesting under #swc-root or prefix(swc)", () => {
+    const css = readCss();
+    expect(css).not.toContain("#swc-root");
+    expect(css).not.toContain("prefix(swc)");
+    expect(css).toContain('@import "tailwindcss"');
+  });
+
+  test("initializes Tailwind @property defaults for Shadow DOM compatibility", () => {
+    const css = readCss();
+    expect(css).toContain("--tw-border-style: solid");
+    expect(css).toContain("--tw-shadow: 0 0 #0000");
   });
 });

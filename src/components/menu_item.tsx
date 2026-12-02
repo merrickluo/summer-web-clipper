@@ -15,8 +15,8 @@ const MenuItem = ({ icon, title, selected, onClick }: MenuItemProps) => {
   }, [title, onClick]);
 
   const tone = selected
-    ? "swc:bg-blue-200"
-    : "swc:bg-transparent swc:hover:bg-gray-100";
+    ? "bg-blue-200"
+    : "bg-transparent hover:bg-gray-100";
 
   return (
     <button
@@ -24,11 +24,11 @@ const MenuItem = ({ icon, title, selected, onClick }: MenuItemProps) => {
       role="tab"
       aria-selected={!!selected}
       onClick={handleClick}
-      className={`swc:w-full swc:text-left swc:p-2 swc:my-2 swc:rounded-lg swc:border-0 swc:cursor-pointer swc:select-none swc:focus-visible:outline-none swc:focus-visible:ring-2 swc:focus-visible:ring-blue-500 ${tone}`}
+      className={`w-full text-left p-2 my-2 rounded-lg border-0 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${tone}`}
     >
-      <span className="swc:flex swc:flex-row swc:justify-start swc:items-center">
-        <span className="swc:p-1 swc:mr-4 swc:text-2xl">{icon}</span>
-        <span className="swc:font-bold">{title}</span>
+      <span className="flex flex-row justify-start items-center">
+        <span className="p-1 mr-4 text-2xl">{icon}</span>
+        <span className="font-bold">{title}</span>
       </span>
     </button>
   );

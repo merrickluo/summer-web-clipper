@@ -162,7 +162,7 @@ const Root = () => {
   const collapseAction = useMemo(
     () => (
       <IconButton label="Collapse panel" onClick={() => setCollapsed(true)}>
-        <AiOutlineShrink className="swc:w-5 swc:h-5" />
+        <AiOutlineShrink className="w-5 h-5" />
       </IconButton>
     ),
     [],
@@ -176,7 +176,7 @@ const Root = () => {
           void sendMessage({ action: "open_options" });
         }}
       >
-        <AiOutlineSetting className="swc:w-5 swc:h-5" />
+        <AiOutlineSetting className="w-5 h-5" />
       </IconButton>
     ),
     [],
@@ -185,7 +185,7 @@ const Root = () => {
   const closeOverlayAction = useMemo(
     () => (
       <IconButton label="Close summary panel" onClick={() => setHidden(true)}>
-        <AiOutlineClose className="swc:w-5 swc:h-5" />
+        <AiOutlineClose className="w-5 h-5" />
       </IconButton>
     ),
     [],

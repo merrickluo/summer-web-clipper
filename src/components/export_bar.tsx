@@ -30,20 +30,20 @@ const ExportBar = ({
   const message = pending ? `Saving to ${pending.name}` : status?.message;
 
   return (
-    <div className="swc:flex swc:flex-col swc:gap-1">
-      <div className="swc:flex swc:items-center swc:justify-end">
-        <p className="swc:text-sm swc:text-gray-500 swc:mr-1">Save clip to...</p>
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-end">
+        <p className="text-sm text-gray-500 mr-1">Save clip to...</p>
         {exporters.map(({ id, name, Icon }) => (
           <IconButton
             key={id}
             label={`Save to ${name}`}
             disabled={pending != null}
             onClick={() => onExport(id)}
-            className="swc:ml-2"
+            className="ml-2"
           >
             <Icon
-              className={`swc:w-6 swc:h-6 ${
-                id === pendingExporterId ? "swc:animate-spin" : ""
+              className={`w-6 h-6 ${
+                id === pendingExporterId ? "animate-spin" : ""
               }`}
             />
           </IconButton>
@@ -52,8 +52,8 @@ const ExportBar = ({
       <p
         role="status"
         aria-live="polite"
-        className={`swc:text-xs swc:text-right swc:min-h-4 ${
-          status?.type === "error" ? "swc:text-red-600" : "swc:text-gray-500"
+        className={`text-xs text-right min-h-4 ${
+          status?.type === "error" ? "text-red-600" : "text-gray-500"
         }`}
       >
         {message}

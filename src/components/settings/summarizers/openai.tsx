@@ -58,19 +58,19 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="swc:fieldset swc:mt-2">
-      <legend className="swc:fieldset-legend swc:text-secondary">
+    <fieldset className="fieldset mt-2">
+      <legend className="fieldset-legend text-muted">
         OpenAI Compatible
       </legend>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>Summary Language</span>
         <select
           defaultValue={openai.language}
           onChange={(event) =>
             updateOpenAI({ language: event.currentTarget.value })
           }
-          className="swc:select swc:select-bordered swc:w-full"
+          className="select select-bordered w-full"
         >
           <option value="">Follow article</option>
           {topLanguages.map((code) => (
@@ -81,7 +81,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
         </select>
       </label>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>Base URL</span>
         <input
           type="text"
@@ -90,7 +90,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           onChange={(event) =>
             updateOpenAI({ baseurl: event.currentTarget.value })
           }
-          className="swc:input swc:w-full"
+          className="input w-full"
           list="baseurl-options"
           autoComplete="off"
         />
@@ -101,7 +101,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
         </datalist>
       </label>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>Model</span>
 
         <input
@@ -110,7 +110,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           onChange={(event) =>
             updateOpenAI({ model: event.currentTarget.value })
           }
-          className="swc:input swc:w-full"
+          className="input w-full"
           list="model-options"
           autoComplete="off"
         />
@@ -122,7 +122,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
         </datalist>
       </label>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>API Key</span>
         <input
           type="password"
@@ -130,14 +130,14 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           onChange={(event) =>
             updateOpenAI({ apikey: event.currentTarget.value })
           }
-          className="swc:input swc:w-full"
+          className="input w-full"
           defaultValue={openai.apikey || ""}
         ></input>
 
-        <p className="swc:text-sm swc:text-gray-500 swc:mt-2">
+        <p className="text-sm text-gray-500 mt-2">
           <span>Find your API Key in the</span>
           <a
-            className="swc:underline swc:hover:text-blue-600 swc:ml-1"
+            className="underline hover:text-blue-600 ml-1"
             href="https://platform.openai.com/account/api-keys"
             target="_blank"
           >
@@ -145,7 +145,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           </a>{" "}
           or
           <a
-            className="swc:underline swc:hover:text-blue-600 swc:ml-1"
+            className="underline hover:text-blue-600 ml-1"
             href="https://console.groq.com/keys"
             target="_blank"
           >
@@ -153,7 +153,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           </a>{" "}
           or
           <a
-            className="swc:underline swc:hover:text-blue-600 swc:ml-1"
+            className="underline hover:text-blue-600 ml-1"
             href="https://console.mistral.ai/api-keys/"
             target="_blank"
           >
@@ -163,9 +163,9 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
         </p>
       </label>
 
-      <div className="swc:mt-4">
-        <span className="swc:label">Service Tier</span>
-        <div className="swc:join">
+      <div className="mt-4">
+        <span className="label">Service Tier</span>
+        <div className="join">
           {serviceTiers.map(({ label, value }) => (
             <input
               key={label}
@@ -173,7 +173,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
               name="service-tier"
               value={value}
               aria-label={label}
-              className="swc:join-item swc:btn"
+              className="join-item btn"
               defaultChecked={(openai.serviceTier || "") === value}
               onChange={(event) =>
                 updateOpenAI({ serviceTier: event.currentTarget.value })
@@ -183,16 +183,16 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
         </div>
       </div>
 
-      <label className="swc:label swc:cursor-pointer swc:mt-4">
+      <label className="label cursor-pointer mt-4">
         <input
           type="checkbox"
-          className="swc:checkbox"
+          className="checkbox"
           defaultChecked={!!openai.lowVerbosity}
           onChange={(event) =>
             updateOpenAI({ lowVerbosity: event.currentTarget.checked })
           }
         />
-        <span className="swc:text-base">Lower output verbosity</span>
+        <span className="text-base">Lower output verbosity</span>
       </label>
     </fieldset>
   );

@@ -1,6 +1,5 @@
 @theme {
-    --color-primary: #334155; /* slate-700 */
-    --color-secondary: #6b7280; /* gray-500, 4.83:1 on white */
+    --color-muted: #6b7280; /* gray-500, 4.83:1 on white */
 
     --spacing-1\/2: 50%;
     --spacing-3\/4: 75%;

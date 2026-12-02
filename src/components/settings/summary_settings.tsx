@@ -17,9 +17,9 @@ const SummarySettings = ({ settings, dispatch }: SettingsFormProps) => {
 
   return (
     <div>
-      <fieldset className="swc:fieldset swc:w-full">
-        <label className="swc:select swc:w-full">
-          <span className="swc:label">Provider</span>
+      <fieldset className="fieldset w-full">
+        <label className="select w-full">
+          <span className="label">Provider</span>
           <select
             id="summarizers"
             onChange={handleSelectSummarizer}

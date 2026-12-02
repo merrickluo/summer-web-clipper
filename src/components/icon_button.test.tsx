@@ -20,7 +20,7 @@ describe("IconButton", () => {
   });
 
   test("exposes a visible focus ring", () => {
-    expect(render()).toContain("swc:focus-visible:ring-2");
+    expect(render()).toContain("focus-visible:ring-2");
   });
 
   test("disables the button when disabled", () => {

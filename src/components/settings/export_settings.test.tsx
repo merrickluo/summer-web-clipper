@@ -9,7 +9,7 @@ describe("ExportSettings", () => {
   test("renders the exporter dropdown as a daisyUI select", () => {
     const html = render();
 
-    expect(html).toContain('<label class="swc:select swc:w-full">');
+    expect(html).toContain('<label class="select w-full">');
     expect(html).toContain("<select");
     expect(html).toContain('id="exporters"');
   });

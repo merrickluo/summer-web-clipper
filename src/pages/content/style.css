@@ -1,12 +1,38 @@
-@layer theme, base, components, utilities;
-
-@import "tailwindcss/theme.css" layer(theme) prefix(swc) important;
-@import "tailwindcss/utilities.css" layer(utilities) prefix(swc) important;
-
-@layer base {
-    #swc-root {
-        @import "tailwindcss/preflight.css" important;
-    }
-}
+@import "tailwindcss";
 
 @import "../style.css";
+
+@layer base {
+  :host {
+    all: initial;
+    font-family: var(--default-font-family);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+  }
+
+  /* @property is ignored inside Shadow DOM stylesheets; seed Tailwind v4 defaults directly. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    --tw-space-y-reverse: 0;
+    --tw-border-style: solid;
+    --tw-leading: initial;
+    --tw-font-weight: initial;
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-color: initial;
+    --tw-shadow-alpha: 100%;
+    --tw-inset-shadow: 0 0 #0000;
+    --tw-inset-shadow-color: initial;
+    --tw-inset-shadow-alpha: 100%;
+    --tw-ring-color: initial;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-inset-ring-color: initial;
+    --tw-inset-ring-shadow: 0 0 #0000;
+    --tw-ring-inset: initial;
+    --tw-ring-offset-width: 0px;
+    --tw-ring-offset-color: #fff;
+    --tw-ring-offset-shadow: 0 0 #0000;
+  }
+}

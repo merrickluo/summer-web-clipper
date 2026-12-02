@@ -47,13 +47,13 @@ describe("ExportBar", () => {
     });
 
     expect(html).toContain("missing org mode export template");
-    expect(html).toContain("swc:text-red-600");
+    expect(html).toContain("text-red-600");
   });
 
   test("uses a readable label color", () => {
     const html = render();
 
-    expect(html).toContain("swc:text-gray-500");
-    expect(html).not.toContain("swc:text-gray-300");
+    expect(html).toContain("text-gray-500");
+    expect(html).not.toContain("text-gray-300");
   });
 });

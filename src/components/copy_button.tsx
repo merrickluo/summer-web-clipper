@@ -56,15 +56,15 @@ const CopyButton = ({ text }: { text?: string }) => {
       title={label}
       disabled={disabled}
       onClick={handleCopy}
-      className={`swc:inline-flex swc:items-center swc:justify-center swc:p-1 swc:rounded-md swc:bg-transparent swc:border-0 swc:cursor-pointer swc:disabled:cursor-not-allowed swc:disabled:opacity-50 swc:hover:text-blue-600 swc:focus-visible:outline-none swc:focus-visible:ring-2 swc:focus-visible:ring-blue-500 ${
+      className={`inline-flex items-center justify-center p-1 rounded-md bg-transparent border-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
         feedback.type === "error"
-          ? "swc:text-red-600"
+          ? "text-red-600"
           : feedback.type === "copied"
-            ? "swc:text-green-600"
+            ? "text-green-600"
             : ""
       }`}
     >
-      <Icon className="swc:w-6 swc:h-6" />
+      <Icon className="w-6 h-6" />
     </button>
   );
 };
