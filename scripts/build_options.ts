@@ -8,7 +8,10 @@ const require = createRequire(import.meta.url);
 const pages = ["content", "background", "options"];
 const files = ["index.tsx", "index.ts"];
 
-export function loadBuildOptions(debug = false): BuildOptions[] {
+export function loadBuildOptions(
+  displayVersion: string,
+  debug = false,
+): BuildOptions[] {
   return pages.map((page) => {
     let entryPoints = [];
     for (const file of files) {
@@ -25,6 +28,9 @@ export function loadBuildOptions(debug = false): BuildOptions[] {
       minify: !debug,
       sourcemap: debug,
       outfile: `public/dist/${page}.js`,
+      define: {
+        __APP_VERSION__: JSON.stringify(displayVersion),
+      },
       plugins: [
         stylePlugin({
           postcss: {

@@ -9,6 +9,9 @@ interface HeaderProps {
   showVersion?: boolean;
 }
 
+const appVersion =
+  typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : pkg.version;
+
 const Header = ({ subtitle, actions, showVersion = !actions }: HeaderProps) => {
   return (
     // Certain websites injects CSS for `header` tags, had to use a `div` instead.
@@ -19,13 +22,13 @@ const Header = ({ subtitle, actions, showVersion = !actions }: HeaderProps) => {
           <div className="swc:flex swc:items-center swc:min-w-0">
             <span
               className="swc:text-lg swc:truncate swc:min-w-0"
-              title={`${pkg.name} ${pkg.version}`}
+              title={`${pkg.name} ${appVersion}`}
             >
               {pkg.name}
             </span>
             {showVersion && (
               <span className="swc:text-xs swc:ml-2 swc:shrink-0">
-                {pkg.version}
+                {appVersion}
               </span>
             )}
           </div>
