@@ -6,6 +6,7 @@ import {
   toggleOrInjectContent,
 } from "@lib/browser";
 import { Doc } from "@lib/readbility";
+import { FetchModelsParams, refreshProviderModels } from "@lib/models/remote";
 import { loadSettings } from "@lib/settings";
 import { summarizerMeta } from "@lib/summarizers/meta";
 import OrgModeExporter from "@lib/exporters/orgmode";
@@ -64,6 +65,17 @@ const doExport = async (payload: ExportPayload) => {
   );
 };
 
+const doFetchModels = async (payload: FetchModelsParams) => {
+  const settings = await loadSettings();
+  const providerSettings = settings.summarizers?.[payload.provider] ?? {};
+
+  return refreshProviderModels({
+    provider: payload.provider,
+    apikey: payload.apikey ?? providerSettings.apikey,
+    baseurl: payload.baseurl ?? providerSettings.baseurl,
+  });
+};
+
 const handleMessageAsync = async (
   msg: BackgroundMessage,
   sendResponse: (response: MessageResponse) => void
@@ -85,6 +97,9 @@ const handleMessageAsync = async (
         break;
       case "open_options":
         await chrome.runtime.openOptionsPage();
+        break;
+      case "fetch_models":
+        payload = await doFetchModels(msg.payload);
         break;
     }
 
