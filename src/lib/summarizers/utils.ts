@@ -9,7 +9,7 @@ export const systemPrompt = (
 - Outline and details: Craft a summary that is detailed, thorough, in-depth, and complex, while maintaining clarity and conciseness.
 - Contextualization: Incorporate the most relevant ideas and essential information, eliminating extraneous language and focusing on critical aspects.
 - Solidifying: Rely strictly on the provided text, without including external information.
-- Output: Format the summary in paragraph form for easy understanding in ${language}`;
+- Output: Format the summary in clean Markdown (using headings, bullet lists, or bold text where helpful) for easy scanning in ${language}`;
 
 export const sanitizeContent = (content: string, limit = 0): string => {
   const textSlices = content.replaceAll(/\s+/g, " ").split(" ");

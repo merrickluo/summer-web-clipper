@@ -1,4 +1,4 @@
-import { sanitizeContent } from "./utils";
+import { sanitizeContent, systemPrompt } from "./utils";
 
 describe("sanitize string", () => {
   test("replace multiple spaces to one", () => {
@@ -8,5 +8,15 @@ describe("sanitize string", () => {
   test("truncate to first K words split by spaces", () => {
     expect(sanitizeContent("a   b  c\n\nd", 2)).toBe("a b");
     expect(sanitizeContent("a   b  c\n\nd", 4)).toBe("a b c d");
+  });
+});
+
+describe("systemPrompt", () => {
+  test("requests clean Markdown in the target language", () => {
+    const prompt = systemPrompt("English");
+
+    expect(prompt).toContain("Markdown");
+    expect(prompt).toContain("English");
+    expect(prompt).not.toContain("paragraph form");
   });
 });
