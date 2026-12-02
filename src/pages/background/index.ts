@@ -31,10 +31,11 @@ const doSummarize = async (doc: Doc) => {
     throw new Error("no available summarizer");
   }
 
-  const summary = await summarizer.summarize(
-    doc,
-    settings.summarizers?.[summarizer.id],
-  );
+  const providerSettings = settings.summarizers?.[summarizer.id] ?? {};
+  const summary = await summarizer.summarize(doc, {
+    ...providerSettings,
+    language: settings.general?.language ?? providerSettings.language,
+  });
   const meta = summarizerMeta(settings);
 
   if (!meta) {

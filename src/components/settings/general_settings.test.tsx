@@ -25,6 +25,27 @@ afterEach(() => {
   }
 });
 
+describe("GeneralSettings summary language", () => {
+  test("renders the language select defaulting to follow the article", () => {
+    const html = render();
+
+    expect(html).toContain("Summary Language");
+    expect(html).toContain('<option value="">Follow article</option>');
+    expect(html).toContain("English");
+  });
+
+  test("keeps a stored summary language selected", () => {
+    const html = renderToStaticMarkup(
+      <GeneralSettings
+        settings={{ general: { language: "zh" } }}
+        dispatch={jest.fn()}
+      />,
+    );
+
+    expect(html).toContain('<option value="zh" selected="">');
+  });
+});
+
 describe("GeneralSettings shortcut row", () => {
   test("shows the Chrome shortcut on macOS", () => {
     setUserAgent(

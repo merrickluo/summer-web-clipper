@@ -25,10 +25,6 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
         content: sanitizeContent(`${doc.title}\n${doc.textContent}`),
       },
     ],
-    {
-      serviceTier: options.serviceTier,
-      lowVerbosity: options.lowVerbosity,
-    },
   );
 };
 

@@ -45,11 +45,6 @@ interface ChatMessage {
   content: string;
 }
 
-interface CompletionOptions {
-  serviceTier?: "flex" | "priority";
-  lowVerbosity?: boolean;
-}
-
 interface ChatCompletion {
   choices?: Array<{ message?: { content?: unknown } }>;
 }
@@ -59,17 +54,8 @@ export const getCompletion = async (
   apikey: string,
   model: string,
   messages: ChatMessage[],
-  options: CompletionOptions = {},
 ): Promise<string> => {
   const payload: Record<string, unknown> = { model, messages };
-
-  if (options.serviceTier) {
-    payload.service_tier = options.serviceTier;
-  }
-  if (options.lowVerbosity) {
-    payload.verbosity = "low";
-  }
-
   const url = baseurl + "/v1/chat/completions";
   const response = await post(url, apikey, payload);
   const data = await readJsonResponse<ChatCompletion>(

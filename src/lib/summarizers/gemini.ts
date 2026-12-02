@@ -44,14 +44,9 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
 
   const model = requireModel("gemini", options);
   const baseurl = options.baseurl || DEFAULT_GEMINI_BASEURL;
+  const language = options.language || doc.language;
   const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
-  return await getCompletion(
-    baseurl,
-    options.apikey,
-    model,
-    doc.language,
-    sanitized,
-  );
+  return await getCompletion(baseurl, options.apikey, model, language, sanitized);
 };
 
 export default {

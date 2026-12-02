@@ -9,6 +9,7 @@ export interface Settings {
 
 export type SettingsActionType =
   | "general/setAutoSummary"
+  | "general/setLanguage"
   | "summarizers/select"
   | "summarizers/claude/setApikey"
   | "summarizers/claude/setClaudeModel"
@@ -34,6 +35,15 @@ export const updateSettings = async (
         general: {
           ...settings.general,
           autoSummary: action.payload,
+        },
+      };
+      break;
+    case "general/setLanguage":
+      settings = {
+        ...settings,
+        general: {
+          ...settings.general,
+          language: action.payload as string,
         },
       };
       break;

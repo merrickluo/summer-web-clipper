@@ -3,24 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import OpenAISettings from "./openai";
 
 describe("OpenAISettings", () => {
-  test("places the API key help text outside the floating-label wrapper", () => {
+  test("renders the provider presets as base URL candidates", () => {
     const html = renderToStaticMarkup(
       <OpenAISettings settings={{}} dispatch={jest.fn()} />,
     );
 
-    expect(html).toMatch(
-      /<label class="floating-label mt-4"><span>API Key<\/span><input[^>]*id="apikey"[^>]*\/><\/label>/,
-    );
-    expect(html).toContain(
-      '<p class="text-sm text-gray-500 mt-2"><span>Find your API Key',
-    );
-  });
-
-  test("renders the Service Tier label above the button group", () => {
-    const html = renderToStaticMarkup(
-      <OpenAISettings settings={{}} dispatch={jest.fn()} />,
-    );
-
-    expect(html).toMatch(/<div class="mt-4 flex flex-col gap-1">/);
+    expect(html).toContain('<option value="https://api.openai.com"></option>');
+    expect(
+      html).toContain('<option value="https://opencode.ai/inference/go"></option>');
   });
 });
