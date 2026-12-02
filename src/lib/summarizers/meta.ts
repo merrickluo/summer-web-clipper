@@ -1,4 +1,5 @@
 import type { PublicSettings, Settings } from "@lib/settings";
+import { DEFAULT_CLAUDE_MODEL, DEFAULT_GEMINI_MODEL } from "@lib/models/catalog";
 
 export interface SummaryMeta {
   id: string;
@@ -17,9 +18,9 @@ interface ProviderDefault {
 }
 
 export const providerDefaults: Record<string, ProviderDefault> = {
-  claude: { name: "Claude AI", model: "claude-haiku-4-5-20251001" },
+  claude: { name: "Claude AI", model: DEFAULT_CLAUDE_MODEL },
   openai: { name: "OpenAI Compatible" },
-  gemini: { name: "Gemini", model: "gemini-3.5-flash-lite" },
+  gemini: { name: "Gemini", model: DEFAULT_GEMINI_MODEL },
 };
 
 const configuredModel = (options: any): string | undefined => {

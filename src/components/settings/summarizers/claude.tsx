@@ -1,20 +1,25 @@
 import { SettingsFormProps } from "@src/components/types";
-import { SyntheticEvent } from "react";
+import { CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from "@lib/models/catalog";
+import { SyntheticEvent, useState } from "react";
+import { ModelInput } from "./model_input";
 
 const ClaudeSettings = ({ settings, dispatch }: SettingsFormProps) => {
   const { summarizers: { claude = {} } = {} } = settings;
+  const [apikey, setApikey] = useState<string>(claude.apikey || "");
 
   const handleSetApikey = (event: SyntheticEvent<HTMLInputElement>) => {
+    const value = event.currentTarget.value;
+    setApikey(value);
     dispatch({
       type: "summarizers/claude/setApikey",
-      payload: event.currentTarget.value,
+      payload: value,
     });
   };
 
-  const handleSetClaudeModel = (event: SyntheticEvent<HTMLSelectElement>) => {
+  const handleSetClaudeModel = (model: string) => {
     dispatch({
       type: "summarizers/claude/setClaudeModel",
-      payload: event.currentTarget.value,
+      payload: model,
     });
   };
 
@@ -34,24 +39,14 @@ const ClaudeSettings = ({ settings, dispatch }: SettingsFormProps) => {
           defaultValue={claude.apikey || ""}
         />
       </label>
-      <label className="floating-label mt-4">
-        <span>Model</span>
-        <select
-          defaultValue={claude.model}
-          onChange={handleSetClaudeModel}
-          className="select select-bordered w-full"
-        >
-          {[
-            "claude-haiku-4-5-20251001",
-            "claude-sonnet-5",
-            "claude-opus-5",
-          ].map((model) => (
-            <option key={model} value={model}>
-              {model}
-            </option>
-          ))}
-        </select>
-      </label>
+      <ModelInput
+        provider="claude"
+        listId="claude-model-options"
+        defaultValue={claude.model || DEFAULT_CLAUDE_MODEL}
+        builtinModels={CLAUDE_MODELS}
+        apikey={apikey}
+        onChange={handleSetClaudeModel}
+      />
 
       <p className="text-sm text-gray-500 mt-2">
         <span>Find your API Key in the</span>

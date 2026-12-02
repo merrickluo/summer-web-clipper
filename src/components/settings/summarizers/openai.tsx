@@ -1,42 +1,9 @@
 import { SettingsFormProps } from "@src/components/types";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import ISO6391 from "iso-639-1";
 import { topLanguages } from "@lib/languages";
-
-const providers = [
-  {
-    baseurl: "https://api.openai.com",
-    models: ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"],
-  },
-  {
-    baseurl: "https://api.groq.com/openai",
-    models: [
-      "openai/gpt-oss-120b",
-      "llama-3.3-70b-versatile",
-      "openai/gpt-oss-20b",
-      "llama-3.1-8b-instant",
-    ],
-  },
-  {
-    baseurl: "https://api.mistral.ai",
-    models: [
-      "mistral-medium-3-5",
-      "mistral-large-2512",
-      "mistral-small-2603",
-    ],
-  },
-  {
-    baseurl: "https://api.deepseek.com",
-    models: ["deepseek-v4-pro", "deepseek-v4-flash"],
-  },
-  {
-    baseurl: "https://opencode.ai/zen/go",
-    models: [
-      "glm-5.3-flash",
-      "deepseek-v4.1-flash",
-    ],
-  },
-];
+import { builtinModelsFor, OPENAI_PROVIDERS } from "@lib/models/catalog";
+import { ModelInput } from "./model_input";
 
 const serviceTiers = [
   { label: "Omit", value: "" },
@@ -46,12 +13,13 @@ const serviceTiers = [
 
 const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
   const { summarizers: { openai = {} } = {} } = settings;
+  const [baseurl, setBaseurl] = useState<string>(openai.baseurl || "");
+  const [apikey, setApikey] = useState<string>(openai.apikey || "");
 
-  const selectedProvider = useMemo(() => {
-    return providers.find((p) => {
-      return p.baseurl === openai.baseurl;
-    });
-  }, [openai]);
+  const builtinModels = useMemo(
+    () => builtinModelsFor("openai", baseurl),
+    [baseurl],
+  );
 
   const updateOpenAI = (payload: Record<string, string | boolean>) => {
     dispatch({ type: "summarizers/openai/update", payload });
@@ -87,49 +55,42 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           type="text"
           placeholder="https://api.openai.com"
           defaultValue={openai.baseurl}
-          onChange={(event) =>
-            updateOpenAI({ baseurl: event.currentTarget.value })
-          }
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            setBaseurl(value);
+            updateOpenAI({ baseurl: value });
+          }}
           className="input w-full"
           list="baseurl-options"
           autoComplete="off"
         />
         <datalist id="baseurl-options">
-          {providers.map((p) => (
+          {OPENAI_PROVIDERS.map((p) => (
             <option key={p.baseurl} value={p.baseurl} />
           ))}
         </datalist>
       </label>
 
-      <label className="floating-label mt-4">
-        <span>Model</span>
-
-        <input
-          type="text"
-          defaultValue={openai.model}
-          onChange={(event) =>
-            updateOpenAI({ model: event.currentTarget.value })
-          }
-          className="input w-full"
-          list="model-options"
-          autoComplete="off"
-        />
-        <datalist id="model-options">
-          {selectedProvider &&
-            selectedProvider.models.map((model) => (
-              <option key={model} value={model} />
-            ))}
-        </datalist>
-      </label>
+      <ModelInput
+        provider="openai"
+        listId="openai-model-options"
+        defaultValue={openai.model}
+        builtinModels={builtinModels}
+        apikey={apikey}
+        baseurl={baseurl}
+        onChange={(model) => updateOpenAI({ model })}
+      />
 
       <label className="floating-label mt-4">
         <span>API Key</span>
         <input
           type="password"
           id="apikey"
-          onChange={(event) =>
-            updateOpenAI({ apikey: event.currentTarget.value })
-          }
+          onChange={(event) => {
+            const value = event.currentTarget.value;
+            setApikey(value);
+            updateOpenAI({ apikey: value });
+          }}
           className="input w-full"
           defaultValue={openai.apikey || ""}
         ></input>

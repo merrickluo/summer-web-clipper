@@ -19,7 +19,7 @@ describe("summarizerMeta", () => {
     expect(summarizerMeta(settings({ selectedSummarizer: "claude" }))).toEqual({
       id: "claude",
       name: "Claude AI",
-      model: "claude-haiku-4-5-20251001",
+      model: "claude-haiku-5-5",
     });
   });
 
@@ -99,7 +99,7 @@ describe("formatSummaryMeta", () => {
 
 describe("resolveModel", () => {
   test("falls back to the provider default", () => {
-    expect(resolveModel("claude", undefined)).toBe("claude-haiku-4-5-20251001");
+    expect(resolveModel("claude", undefined)).toBe("claude-haiku-5-5");
     expect(resolveModel("gemini", {})).toBe("gemini-3.5-flash-lite");
   });
 
@@ -120,7 +120,7 @@ describe("resolveModel", () => {
 
 describe("requireModel", () => {
   test("returns the default when nothing is configured", () => {
-    expect(requireModel("claude", undefined)).toBe("claude-haiku-4-5-20251001");
+    expect(requireModel("claude", undefined)).toBe("claude-haiku-5-5");
   });
 
   test("throws when a provider has no model", () => {

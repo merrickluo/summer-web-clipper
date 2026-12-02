@@ -1,27 +1,25 @@
 import { SettingsFormProps } from "@src/components/types";
-import { SyntheticEvent } from "react";
-
-const geminiModels = [
-  "gemini-3.5-flash-lite",
-  "gemini-3.6-flash",
-  "gemini-3.5-flash",
-  "gemini-3.1-pro-preview",
-];
+import { DEFAULT_GEMINI_MODEL, GEMINI_MODELS } from "@lib/models/catalog";
+import { SyntheticEvent, useState } from "react";
+import { ModelInput } from "./model_input";
 
 const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
   const { summarizers: { gemini = {} } = {} } = settings;
+  const [apikey, setApikey] = useState<string>(gemini.apikey || "");
 
   const handleSetApikey = (event: SyntheticEvent<HTMLInputElement>) => {
+    const value = event.currentTarget.value;
+    setApikey(value);
     dispatch({
       type: "summarizers/gemini/setApikey",
-      payload: event.currentTarget.value,
+      payload: value,
     });
   };
 
-  const handleSetGeminiModel = (event: SyntheticEvent<HTMLInputElement>) => {
+  const handleSetGeminiModel = (model: string) => {
     dispatch({
       type: "summarizers/gemini/setGeminiModel",
-      payload: event.currentTarget.value,
+      payload: model,
     });
   };
 
@@ -41,23 +39,14 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
         ></input>
       </label>
 
-      <label className="floating-label mt-4">
-        <span>Model</span>
-
-        <input
-          type="text"
-          defaultValue={gemini.model || geminiModels[0]}
-          onChange={handleSetGeminiModel}
-          className="input w-full"
-          list="model-options"
-          autoComplete="off"
-        />
-        <datalist id="model-options">
-          {geminiModels.map((model) => (
-            <option key={model} value={model} />
-          ))}
-        </datalist>
-      </label>
+      <ModelInput
+        provider="gemini"
+        listId="gemini-model-options"
+        defaultValue={gemini.model || DEFAULT_GEMINI_MODEL}
+        builtinModels={GEMINI_MODELS}
+        apikey={apikey}
+        onChange={handleSetGeminiModel}
+      />
 
       <p className="text-sm text-gray-500 mt-2">
         <span>Find your API Key in the</span>
