@@ -36,7 +36,7 @@ export const SaveStatus = ({ saving, saved, error }: SaveStatusProps) => {
     <span
       role="status"
       aria-live="polite"
-      className="swc:text-sm swc:text-secondary"
+      className="text-sm text-muted"
     >
       {text}
     </span>
@@ -105,9 +105,9 @@ const SettingWrapper = ({ title, Content }: SettingWrapperProps) => {
   }
 
   return (
-    <div className="swc:flex swc:flex-col swc:my-2">
-      <div className="swc:flex swc:flex-row swc:items-baseline swc:justify-between swc:pb-2 swc:mb-2">
-        <h1 className="swc:font-bold swc:text-2xl">{title}</h1>
+    <div className="flex flex-col my-2">
+      <div className="flex flex-row items-baseline justify-between pb-2 mb-2">
+        <h1 className="font-bold text-2xl">{title}</h1>
         <SaveStatus saving={isPending} saved={showSaved} error={isError} />
       </div>
       <Content settings={data} dispatch={queue.enqueue} />

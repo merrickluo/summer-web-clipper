@@ -54,14 +54,14 @@ export const Options = ({
   return (
     <main>
       {/* offset the header's own ml-3 so its icon lines up with the nav column */}
-      <div className="swc:-ml-3">
+      <div className="-ml-3">
         <Header subtitle="Options" />
       </div>
-      <div className="swc:flex swc:flex-row swc:mt-10">
+      <div className="flex flex-row mt-10">
         <nav
           role="tablist"
           aria-label="Settings sections"
-          className="swc:w-1/4"
+          className="w-1/4"
         >
           {settingPages.map(({ title, Icon }) => (
             <MenuItem
@@ -73,7 +73,7 @@ export const Options = ({
             />
           ))}
         </nav>
-        <div className="swc:w-2/3 swc:px-20">
+        <div className="w-2/3 px-20">
           <QueryClientProvider client={queryClient}>
             <SettingWrapper
               title={selectedPage.title}

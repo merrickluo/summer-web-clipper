@@ -10,10 +10,10 @@ describe("Overlay sizing", () => {
       </Overlay>,
     );
 
-    expect(html).toContain("swc:w-[clamp(20rem,33vw,30rem)]");
-    expect(html).toContain("swc:h-[clamp(24rem,60vh,44rem)]");
-    expect(html).toContain("swc:max-w-[calc(100vw-1rem)]");
-    expect(html).toContain("swc:max-h-[calc(100vh-1rem)]");
+    expect(html).toContain("w-[clamp(20rem,33vw,30rem)]");
+    expect(html).toContain("h-[clamp(24rem,60vh,44rem)]");
+    expect(html).toContain("max-w-[calc(100vw-1rem)]");
+    expect(html).toContain("max-h-[calc(100vh-1rem)]");
   });
 
   test("no longer uses the fixed fraction sizes", () => {
@@ -23,8 +23,8 @@ describe("Overlay sizing", () => {
       </Overlay>,
     );
 
-    expect(html).not.toContain("swc:w-1/3");
-    expect(html).not.toContain("swc:h-3/5");
+    expect(html).not.toContain("w-1/3");
+    expect(html).not.toContain("h-3/5");
   });
 
   test("does not restrict user resizing with fixed min/max bounds", () => {
@@ -34,9 +34,9 @@ describe("Overlay sizing", () => {
       </Overlay>,
     );
 
-    expect(html).not.toContain("swc:resize");
-    expect(html).not.toContain("swc:min-w-[20rem]");
-    expect(html).not.toContain("swc:min-h-[24rem]");
+    expect(html).not.toMatch(/(?:^|[\s"])resize(?=[\s"])/);
+    expect(html).not.toContain("min-w-[20rem]");
+    expect(html).not.toContain("min-h-[24rem]");
   });
 
   test("exposes a top-left resize grip with an accessible name", () => {
@@ -48,7 +48,7 @@ describe("Overlay sizing", () => {
 
     expect(html).toContain('aria-label="Resize panel"');
     expect(html).toContain('title="Resize panel"');
-    expect(html).toContain("swc:cursor-nwse-resize");
+    expect(html).toContain("cursor-nwse-resize");
   });
 
   test("applies a stored size as inline dimensions without important clamp classes blocking it", () => {
@@ -59,7 +59,7 @@ describe("Overlay sizing", () => {
     );
 
     expect(html).toContain('style="width:400px;height:500px"');
-    expect(html).not.toContain("swc:w-[clamp(20rem,33vw,30rem)]");
-    expect(html).not.toContain("swc:h-[clamp(24rem,60vh,44rem)]");
+    expect(html).not.toContain("w-[clamp(20rem,33vw,30rem)]");
+    expect(html).not.toContain("h-[clamp(24rem,60vh,44rem)]");
   });
 });

@@ -13,12 +13,12 @@ describe("contrastRatio", () => {
   });
 });
 
-describe("secondary theme token", () => {
+describe("muted theme token", () => {
   const css = fs.readFileSync(
     path.join(process.cwd(), "src/pages/style.css"),
     "utf8",
   );
-  const match = css.match(/--color-secondary:\s*(#[0-9a-fA-F]{6})/);
+  const match = css.match(/--color-muted:\s*(#[0-9a-fA-F]{6})/);
 
   test("is declared as a hex color", () => {
     expect(match).not.toBeNull();

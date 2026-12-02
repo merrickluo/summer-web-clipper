@@ -1,10 +1,9 @@
 import { addMessageListener, ContentMessage } from "@lib/browser";
 import { createRoot } from "react-dom/client";
 
-import "./style.css";
+import contentCss from "./style.css?inline";
 import Root from "./root";
-
-const rootId = "swc-root";
+import { mountShadowRoot } from "./shadow_root";
 
 const init = () => {
   if (window.contentInjected) {
@@ -21,14 +20,8 @@ const init = () => {
     }
   });
 
-  let contentRoot = document.getElementById(rootId);
-  if (!contentRoot) {
-    contentRoot = document.createElement("div");
-    contentRoot.id = rootId;
-    (document.body ?? document.documentElement).appendChild(contentRoot);
-  }
-
-  createRoot(contentRoot).render(<Root />);
+  const mount = mountShadowRoot(document, contentCss);
+  createRoot(mount).render(<Root />);
 };
 
 init();

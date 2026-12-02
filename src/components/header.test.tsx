@@ -27,15 +27,15 @@ describe("Header", () => {
   test("title block truncates instead of wrapping into the actions", () => {
     const html = renderOverlayHeader();
 
-    expect(html).toContain("swc:min-w-0");
-    expect(html).toContain("swc:truncate");
+    expect(html).toContain("min-w-0");
+    expect(html).toContain("truncate");
     expect(html.indexOf(pkg.name)).toBeLessThan(html.indexOf("action"));
   });
 
   test("makes title and subtitle non-selectable", () => {
     const html = renderOverlayHeader();
 
-    expect(html).toContain("swc:select-none");
+    expect(html).toContain("select-none");
   });
 
   test("options header still shows the version inline", () => {

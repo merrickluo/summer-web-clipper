@@ -43,7 +43,7 @@ const Summary = ({
       aria-label="Open settings"
       title="Open settings"
       onClick={onOpenSettings}
-      className="swc:mt-2 swc:px-2.5 swc:py-1 swc:rounded-md swc:text-sm swc:font-medium swc:text-gray-700 swc:bg-white swc:border swc:border-gray-300 swc:cursor-pointer swc:hover:bg-gray-50 swc:hover:text-blue-600 swc:hover:border-blue-300 swc:focus-visible:outline-none swc:focus-visible:ring-2 swc:focus-visible:ring-blue-500"
+      className="mt-2 px-2.5 py-1 rounded-md text-sm font-medium text-gray-700 bg-white border border-gray-300 cursor-pointer hover:bg-gray-50 hover:text-blue-600 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
     >
       Open settings
     </button>
@@ -53,8 +53,8 @@ const Summary = ({
     switch (state.type) {
       case "no-provider":
         return (
-          <div className="swc:flex swc:flex-col swc:items-start">
-            <p className="swc:text-sm swc:text-gray-700">
+          <div className="flex flex-col items-start">
+            <p className="text-sm text-gray-700">
               No summary provider selected, please check the settings.
             </p>
             {openSettings}
@@ -66,10 +66,10 @@ const Summary = ({
         );
       case "error":
         return (
-          <div className="swc:flex swc:flex-col swc:items-start">
+          <div className="flex flex-col items-start">
             <div
               role="alert"
-              className="swc:w-full swc:rounded-md swc:bg-rose-50 swc:border swc:border-rose-200 swc:px-2.5 swc:py-2 swc:text-sm swc:text-rose-800"
+              className="w-full rounded-md bg-rose-50 border border-rose-200 px-2.5 py-2 text-sm text-rose-800"
             >
               {state.message}
             </div>
@@ -88,7 +88,7 @@ const Summary = ({
       {metaLine && (
         <p
           title={metaLine}
-          className="swc:mb-2 swc:text-xs swc:text-gray-500 swc:truncate"
+          className="mb-2 text-xs text-gray-500 truncate"
         >
           {metaLine}
         </p>

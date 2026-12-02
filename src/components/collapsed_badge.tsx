@@ -11,10 +11,10 @@ const CollapsedBadge = ({ onClick }: CollapsedBadgeProps) => {
       aria-label="Restore Summer Web Clipper panel"
       title="Restore Summer Web Clipper panel"
       onClick={onClick}
-      className="swc:fixed swc:z-999 swc:bottom-2 swc:right-2 swc:flex swc:items-center swc:gap-2 swc:rounded-full swc:border swc:border-gray-300 swc:bg-gray-50 swc:text-gray-900 swc:shadow-sm swc:px-3 swc:py-1.5 swc:cursor-pointer swc:hover:bg-gray-100 swc:focus-visible:outline-none swc:focus-visible:ring-2 swc:focus-visible:ring-blue-500"
+      className="fixed z-999 bottom-2 right-2 flex items-center gap-2 rounded-full border border-gray-300 bg-gray-50 text-gray-900 shadow-sm px-3 py-1.5 cursor-pointer hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
     >
-      <Icon className="swc:w-6 swc:h-6 swc:shrink-0" />
-      <span className="swc:text-sm swc:font-medium">Summer Web Clipper</span>
+      <Icon className="w-6 h-6 shrink-0" />
+      <span className="text-sm font-medium">Summer Web Clipper</span>
     </button>
   );
 };

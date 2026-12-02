@@ -1,4 +1,4 @@
-@import "tailwindcss" prefix(swc);
+@import "tailwindcss";
 @plugin "daisyui";
 
 @import "../style.css";
@@ -6,6 +6,6 @@
 /* form labels */
 @utility floating-label {
     span {
-        @apply swc:text-secondary;
+        @apply text-muted;
     }
 }

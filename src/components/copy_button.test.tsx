@@ -22,6 +22,6 @@ describe("CopyButton", () => {
   });
 
   test("exposes a visible focus ring", () => {
-    expect(render("A summary.")).toContain("swc:focus-visible:ring-2");
+    expect(render("A summary.")).toContain("focus-visible:ring-2");
   });
 });

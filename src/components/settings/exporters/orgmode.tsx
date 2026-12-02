@@ -12,25 +12,25 @@ const OrgModeSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="swc:fieldset swc:mt-2">
-      <legend className="swc:fieldset-legend swc:text-secondary">
+    <fieldset className="fieldset mt-2">
+      <legend className="fieldset-legend text-muted">
         Org Mode
       </legend>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>Template</span>
         <textarea
           id="template"
           rows={3}
           onChange={handleSetTemplate}
-          className="swc:textarea swc:w-full"
+          className="textarea w-full"
           placeholder="org-protocol://roam-ref?template=s&ref={url}&title={title}&body={summary}"
           defaultValue={orgmode.template || ""}
         ></textarea>
       </label>
-      <p className="swc:text-sm swc:text-secondary swc:mt-2">
+      <p className="text-sm text-muted mt-2">
         <span>Supported variables: </span>
-        <code className="swc:font-mono">
+        <code className="font-mono">
           {"{{url}} {{title}} {{text}} {{summary}}"}
         </code>
       </p>

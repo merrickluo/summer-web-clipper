@@ -26,29 +26,29 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="swc:fieldset swc:mt-2">
-      <legend className="swc:fieldset-legend swc:text-secondary">Gemini</legend>
+    <fieldset className="fieldset mt-2">
+      <legend className="fieldset-legend text-muted">Gemini</legend>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>API Key</span>
 
         <input
           type="password"
           id="apikey"
           onChange={handleSetApikey}
-          className="swc:block swc:p-2.5 swc:w-full swc:text-sm swc:text-gray-900 swc:bg-gray-50 swc:rounded-lg swc:border swc:border-gray-300 swc:focus:ring-blue-500 swc:focus:border-blue-500"
+          className="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
           defaultValue={gemini.apikey || ""}
         ></input>
       </label>
 
-      <label className="swc:floating-label swc:mt-4">
+      <label className="floating-label mt-4">
         <span>Model</span>
 
         <input
           type="text"
           defaultValue={gemini.model || geminiModels[0]}
           onChange={handleSetGeminiModel}
-          className="swc:input swc:w-full"
+          className="input w-full"
           list="model-options"
           autoComplete="off"
         />
@@ -59,10 +59,10 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
         </datalist>
       </label>
 
-      <p className="swc:text-sm swc:text-gray-500 swc:mt-2">
+      <p className="text-sm text-gray-500 mt-2">
         <span>Find your API Key in the</span>
         <a
-          className="swc:underline swc:hover:text-blue-600 swc:ml-1"
+          className="underline hover:text-blue-600 ml-1"
           href="https://aistudio.google.com/app/apikey"
           target="_blank"
         >

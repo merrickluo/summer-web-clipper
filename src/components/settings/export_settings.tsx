@@ -15,10 +15,10 @@ const ExportSettings = ({ settings, dispatch }: SettingsFormProps) => {
   );
 
   return (
-    <div className="swc:w-full">
-      <fieldset className="swc:fieldset swc:w-full">
-        <label className="swc:select swc:w-full">
-          <span className="swc:label">Exporter</span>
+    <div className="w-full">
+      <fieldset className="fieldset w-full">
+        <label className="select w-full">
+          <span className="label">Exporter</span>
           <select
             id="exporters"
             onChange={handleSelectExporter}

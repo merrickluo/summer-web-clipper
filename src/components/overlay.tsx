@@ -119,13 +119,13 @@ const Overlay = ({
 
   const sizeClasses = size
     ? ""
-    : "swc:w-[clamp(20rem,33vw,30rem)] swc:h-[clamp(24rem,60vh,44rem)]";
+    : "w-[clamp(20rem,33vw,30rem)] h-[clamp(24rem,60vh,44rem)]";
 
   return (
     <div
       ref={ref}
       style={style}
-      className={`swc:fixed swc:z-999 swc:bottom-2 swc:right-2 ${sizeClasses} swc:max-w-[calc(100vw-1rem)] swc:max-h-[calc(100vh-1rem)] swc:rounded-lg swc:border swc:border-gray-300 swc:bg-gray-50 swc:text-gray-900 swc:shadow-sm swc:overflow-hidden`}
+      className={`fixed z-999 bottom-2 right-2 ${sizeClasses} max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] rounded-lg border border-gray-300 bg-gray-50 text-gray-900 shadow-sm overflow-hidden`}
     >
       <Panel>{children}</Panel>
       <button
@@ -137,11 +137,11 @@ const Overlay = ({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         onKeyDown={handleKeyDown}
-        className="swc:absolute swc:top-0 swc:left-0 swc:z-10 swc:flex swc:items-center swc:justify-center swc:w-4 swc:h-4 swc:p-0 swc:bg-transparent swc:border-0 swc:rounded-br-md swc:cursor-nwse-resize swc:touch-none swc:hover:bg-blue-600/20 swc:focus-visible:outline-none swc:focus-visible:ring-2 swc:focus-visible:ring-blue-500"
+        className="absolute top-0 left-0 z-10 flex items-center justify-center w-4 h-4 p-0 bg-transparent border-0 rounded-br-md cursor-nwse-resize touch-none hover:bg-blue-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       >
         <span
           aria-hidden
-          className="swc:block swc:w-2 swc:h-2 swc:border-t-2 swc:border-l-2 swc:border-gray-400 swc:rounded-tl"
+          className="block w-2 h-2 border-t-2 border-l-2 border-gray-400 rounded-tl"
         />
       </button>
     </div>

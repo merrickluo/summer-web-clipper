@@ -8,7 +8,7 @@ interface PanelProps {
 const Panel = ({ children, className = "" }: PanelProps) => {
   return (
     <div
-      className={`swc:flex swc:flex-col swc:h-full swc:min-h-0 swc:overflow-hidden ${className}`}
+      className={`flex flex-col h-full min-h-0 overflow-hidden ${className}`}
     >
       {children}
     </div>
@@ -18,7 +18,7 @@ const Panel = ({ children, className = "" }: PanelProps) => {
 export const PanelBody = ({ children, className = "" }: PanelProps) => {
   return (
     <div
-      className={`swc:flex-1 swc:min-h-0 swc:overflow-y-auto ${className}`}
+      className={`flex-1 min-h-0 overflow-y-auto ${className}`}
     >
       {children}
     </div>
@@ -26,7 +26,7 @@ export const PanelBody = ({ children, className = "" }: PanelProps) => {
 };
 
 export const PanelFooter = ({ children, className = "" }: PanelProps) => {
-  return <div className={`swc:shrink-0 ${className}`}>{children}</div>;
+  return <div className={`shrink-0 ${className}`}>{children}</div>;
 };
 
 export default Panel;

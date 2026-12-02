@@ -7,7 +7,7 @@ const render = () =>
 
 describe("OrgModeSettings", () => {
   test("keeps the template label clear of the fieldset legend", () => {
-    expect(render()).toContain('class="swc:floating-label swc:mt-4"');
+    expect(render()).toContain('class="floating-label mt-4"');
   });
 
   test("documents the supported template variables inline", () => {
