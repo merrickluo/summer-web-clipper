@@ -87,15 +87,23 @@ describe("Summary states", () => {
     );
   });
 
-  test("preserves the summary newlines", () => {
+  test("renders summary as Markdown", () => {
     const html = render({
       summary: result({
         isFetched: true,
-        data: { summary: "one\ntwo", meta: claude },
+        data: {
+          summary: "## Key points\n\n- **First** item\n- Second item\n\none\ntwo",
+          meta: claude,
+        },
       }),
     });
 
-    expect(html).toContain("swc:whitespace-pre-line");
+    expect(html).toContain("<h2");
+    expect(html).toContain("Key points</h2>");
+    expect(html).toContain("<ul");
+    expect(html).toContain("<strong");
+    expect(html).toContain("First</strong>");
+    expect(html).toContain("one<br/>two");
   });
 
   test("stacks Open settings left-aligned below the message", () => {

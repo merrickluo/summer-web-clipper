@@ -10,7 +10,10 @@ module.exports = {
   testEnvironment: "node",
   roots: ["<rootDir>"],
   modulePaths: ["<rootDir>"],
-  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, {
-    prefix: "<rootDir>/",
-  }),
+  moduleNameMapper: {
+    ...pathsToModuleNameMapper(compilerOptions.paths, {
+      prefix: "<rootDir>/",
+    }),
+    "^marked$": "<rootDir>/node_modules/marked/lib/marked.umd.js",
+  },
 };

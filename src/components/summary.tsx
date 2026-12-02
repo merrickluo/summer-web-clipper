@@ -7,6 +7,7 @@ import {
   type SummaryResult,
 } from "@lib/summarizers/meta";
 import { summaryState } from "@lib/summary-state";
+import Markdown from "./markdown";
 
 const openOptions = () => {
   void sendMessage({ action: "open_options" });
@@ -76,7 +77,7 @@ const Summary = ({
           </div>
         );
       case "summary":
-        return <p className="swc:whitespace-pre-line">{state.text}</p>;
+        return <Markdown text={state.text} />;
       default:
         return <p>Generating summary, please be patient...</p>;
     }
