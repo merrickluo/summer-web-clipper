@@ -139,24 +139,6 @@ describe("fetchProviderModels", () => {
     });
   });
 
-  test("maps OpenCode Go baseurl to its models endpoint", async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse({
-        data: [{ id: "glm-5.3-flash" }, { id: "kimi-k3" }],
-      }),
-    );
-
-    const models = await fetchProviderModels({
-      provider: "openai",
-      baseurl: "https://opencode.ai/zen/go",
-      apikey: "sk-oc",
-    });
-
-    expect(models).toEqual(["glm-5.3-flash", "kimi-k3"]);
-    const [url] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://opencode.ai/inference/go/v1/models");
-  });
-
   test("allows OpenAI-compatible fetch without an API key for local endpoints", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({ data: [{ id: "llama3.3:latest" }] }),

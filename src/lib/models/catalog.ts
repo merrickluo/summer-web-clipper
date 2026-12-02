@@ -49,7 +49,7 @@ export const OPENAI_PROVIDERS: OpenAIProviderPreset[] = [
     models: ["deepseek-flash", "deepseek-v4-pro"],
   },
   {
-    baseurl: "https://opencode.ai/zen/go",
+    baseurl: "https://opencode.ai/inference/go",
     models: [
       "glm-5.3-flash",
       "deepseek-v4.1-flash",

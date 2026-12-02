@@ -54,7 +54,7 @@ describe("model catalog", () => {
       "deepseek-flash",
       "deepseek-v4-pro",
     ]);
-    expect(byUrl["https://opencode.ai/zen/go"]).toEqual([
+    expect(byUrl["https://opencode.ai/inference/go"]).toEqual([
       "glm-5.3-flash",
       "deepseek-v4.1-flash",
       "kimi-k3",

@@ -53,15 +53,6 @@ export const modelCacheKey = (
   return provider;
 };
 
-const openAIModelsUrl = (baseurl: string): string => {
-  const normalized = normalizeBaseUrl(baseurl);
-  if (normalized === "https://opencode.ai/zen/go") {
-    return "https://opencode.ai/inference/go/v1/models";
-  }
-
-  return `${normalized}/v1/models`;
-};
-
 const fetchClaudeModels = async (apikey?: string): Promise<string[]> => {
   const key = apikey?.trim();
   if (!key) {
@@ -145,7 +136,7 @@ const fetchOpenAIModels = async (
   }
 
   const response = await fetchWithTimeout(
-    openAIModelsUrl(normalized),
+    `${normalized}/v1/models`,
     {
       method: "GET",
       headers,
