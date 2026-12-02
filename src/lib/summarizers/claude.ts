@@ -8,7 +8,7 @@ interface ClaudeMessageResponse {
 }
 
 const summarize = async (doc: Doc, options: any): Promise<string> => {
-  if (!options.apikey) {
+  if (!options?.apikey) {
     throw new Error("Claude API key not set");
   }
 

@@ -1,0 +1,99 @@
+import { isConfigError, summaryState } from "./summary-state";
+
+const base = {
+  valid: true,
+  auto: true,
+  isFetched: false,
+  isFetching: false,
+};
+
+describe("summaryState", () => {
+  test("missing provider wins over everything else", () => {
+    expect(
+      summaryState({
+        ...base,
+        valid: false,
+        isFetched: true,
+        data: { summary: "text" },
+      }),
+    ).toEqual({ type: "no-provider" });
+  });
+
+  test("auto generation off before any fetch", () => {
+    expect(summaryState({ ...base, auto: false })).toEqual({ type: "auto-off" });
+  });
+
+  test("auto generation off does not hide a fetched summary or an in-flight fetch", () => {
+    expect(
+      summaryState({ ...base, auto: false, isFetched: true, data: { summary: "text" } })
+        .type,
+    ).toBe("summary");
+    expect(summaryState({ ...base, auto: false, isFetching: true }).type).toBe(
+      "loading",
+    );
+  });
+
+  test("classifies a missing api key error as a config error", () => {
+    expect(
+      summaryState({ ...base, error: new Error("Claude API key not set") }),
+    ).toEqual({
+      type: "error",
+      message: "Claude API key not set",
+      configError: true,
+    });
+  });
+
+  test("keeps generic errors without the config flag", () => {
+    expect(
+      summaryState({ ...base, error: new Error("request failed (401)") }),
+    ).toEqual({
+      type: "error",
+      message: "request failed (401)",
+      configError: false,
+    });
+  });
+
+  test("prefers the error over stale data", () => {
+    expect(
+      summaryState({
+        ...base,
+        isFetched: true,
+        error: new Error("boom"),
+        data: { summary: "text" },
+      }).type,
+    ).toBe("error");
+  });
+
+  test("returns the summary text", () => {
+    expect(
+      summaryState({ ...base, isFetched: true, data: { summary: "text" } }),
+    ).toEqual({ type: "summary", text: "text" });
+  });
+
+  test("falls back to loading", () => {
+    expect(summaryState(base)).toEqual({ type: "loading" });
+  });
+});
+
+describe("isConfigError", () => {
+  test("matches the missing key messages", () => {
+    expect(isConfigError("Claude API key not set")).toBe(true);
+    expect(isConfigError("Google api key not set.")).toBe(true);
+  });
+
+  test("matches misconfigured backends", () => {
+    expect(
+      isConfigError(
+        "OpenAI backend is not properly configured, pls review it in Options.",
+      ),
+    ).toBe(true);
+    expect(isConfigError("no model configured for claude")).toBe(true);
+    expect(isConfigError("no available summarizer")).toBe(true);
+  });
+
+  test("does not match unrelated errors", () => {
+    expect(isConfigError("request failed (401)")).toBe(false);
+    expect(isConfigError("")).toBe(false);
+    expect(isConfigError(undefined)).toBe(false);
+  });
+});

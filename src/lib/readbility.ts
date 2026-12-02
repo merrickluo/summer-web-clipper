@@ -85,6 +85,8 @@ export const parseDocument = async (isYoutube: boolean): Promise<Doc> => {
 
   const readable = isProbablyReaderable(document);
   const cloneDoc = document.cloneNode(true) as Document;
+  const swcRoot = cloneDoc.getElementById("swc-root");
+  swcRoot?.remove();
   const parsedDoc = new Readability(cloneDoc).parse();
 
   if (parsedDoc == null) {
