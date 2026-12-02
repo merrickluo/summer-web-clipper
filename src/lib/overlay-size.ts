@@ -19,6 +19,8 @@ export const OVERLAY_MIN_WIDTH = 320;
 export const OVERLAY_MAX_WIDTH = 480;
 export const OVERLAY_MIN_HEIGHT = 384;
 export const OVERLAY_MAX_HEIGHT = 704;
+export const OVERLAY_COLLAPSE_WIDTH = 220;
+export const OVERLAY_COLLAPSE_HEIGHT = 180;
 export const OVERLAY_EDGE_MARGIN = 16;
 
 export const OVERLAY_KEYBOARD_STEP = 16;
@@ -63,14 +65,12 @@ export const clampOverlaySize = (
   viewport: ViewportSize,
 ): OverlaySize => ({
   width: Math.min(
-    Math.max(size.width, OVERLAY_MIN_WIDTH),
-    OVERLAY_MAX_WIDTH,
-    Math.max(0, viewport.width - OVERLAY_EDGE_MARGIN),
+    Math.max(size.width, 1),
+    Math.max(1, viewport.width - OVERLAY_EDGE_MARGIN),
   ),
   height: Math.min(
-    Math.max(size.height, OVERLAY_MIN_HEIGHT),
-    OVERLAY_MAX_HEIGHT,
-    Math.max(0, viewport.height - OVERLAY_EDGE_MARGIN),
+    Math.max(size.height, 1),
+    Math.max(1, viewport.height - OVERLAY_EDGE_MARGIN),
   ),
 });
 
@@ -108,6 +108,9 @@ export const resizeFromKeys = (
   const dy = key === "ArrowUp" ? -step : key === "ArrowDown" ? step : 0;
   return resizeFromDrag(start, { dx, dy }, viewport);
 };
+
+export const shouldAutoCollapse = (size: OverlaySize): boolean =>
+  size.width < OVERLAY_COLLAPSE_WIDTH || size.height < OVERLAY_COLLAPSE_HEIGHT;
 
 const OVERLAY_SIZE_STORAGE_KEY = "overlaySize";
 

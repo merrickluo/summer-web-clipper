@@ -32,6 +32,12 @@ describe("Header", () => {
     expect(html.indexOf(pkg.name)).toBeLessThan(html.indexOf("action"));
   });
 
+  test("makes title and subtitle non-selectable", () => {
+    const html = renderOverlayHeader();
+
+    expect(html).toContain("swc:select-none");
+  });
+
   test("options header still shows the version inline", () => {
     const html = renderToStaticMarkup(<Header subtitle="Options" />);
 

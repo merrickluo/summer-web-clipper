@@ -10,6 +10,7 @@ import { sendMessage } from "@lib/browser";
 import {
   clampOverlaySize,
   loadStoredOverlaySize,
+  shouldAutoCollapse,
   storeOverlaySize,
   type OverlaySize,
 } from "@lib/overlay-size";
@@ -36,6 +37,7 @@ const Root = () => {
   const [hidden, setHidden] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [size, setSize] = useState<OverlaySize | null>(null);
+  const lastExpandedSize = useRef<OverlaySize | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const firstRender = useRef(true);
   const refreshDocument = useMemo(
@@ -94,7 +96,10 @@ const Root = () => {
     let disposed = false;
     void loadStoredOverlaySize(currentViewport()).then((stored) => {
       if (!disposed && stored) {
-        setSize(stored);
+        if (!shouldAutoCollapse(stored)) {
+          setSize(stored);
+          lastExpandedSize.current = stored;
+        }
       }
     });
     return () => {
@@ -123,6 +128,10 @@ const Root = () => {
         { width: rect.width, height: rect.height },
         currentViewport(),
       );
+
+      if (shouldAutoCollapse(next)) {
+        return;
+      }
 
       if (
         pending &&
@@ -182,8 +191,23 @@ const Root = () => {
     [],
   );
 
+  const handleSizeChange = (next: OverlaySize) => {
+    if (!shouldAutoCollapse(next)) {
+      lastExpandedSize.current = next;
+    }
+    setSize(next);
+  };
+
   const persistOverlaySize = (next: OverlaySize) => {
-    void storeOverlaySize(clampOverlaySize(next, currentViewport()));
+    const clamped = clampOverlaySize(next, currentViewport());
+    if (shouldAutoCollapse(clamped)) {
+      setSize(lastExpandedSize.current);
+      setCollapsed(true);
+      return;
+    }
+
+    lastExpandedSize.current = clamped;
+    void storeOverlaySize(clamped);
   };
 
   if (hidden) {
@@ -199,7 +223,7 @@ const Root = () => {
       <Overlay
         ref={overlayRef}
         size={size}
-        onSizeChange={setSize}
+        onSizeChange={handleSizeChange}
         onSizeCommit={persistOverlaySize}
       >
         <Header

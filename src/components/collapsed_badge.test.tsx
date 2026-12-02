@@ -16,4 +16,10 @@ describe("CollapsedBadge", () => {
 
     expect(html).toContain("swc:focus-visible:ring-2");
   });
+
+  test("sets an explicit dark text color for dark-mode pages", () => {
+    const html = renderToStaticMarkup(<CollapsedBadge onClick={() => {}} />);
+
+    expect(html).toContain("swc:text-gray-900");
+  });
 });

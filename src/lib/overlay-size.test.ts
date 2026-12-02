@@ -1,4 +1,6 @@
 import {
+  OVERLAY_COLLAPSE_HEIGHT,
+  OVERLAY_COLLAPSE_WIDTH,
   OVERLAY_MAX_HEIGHT,
   OVERLAY_MAX_WIDTH,
   OVERLAY_MIN_HEIGHT,
@@ -8,6 +10,7 @@ import {
   resizeFromDrag,
   resizeFromKeys,
   restoreOverlaySize,
+  shouldAutoCollapse,
 } from "./overlay-size";
 
 const viewport = { width: 1440, height: 900 };
@@ -42,24 +45,28 @@ describe("parseOverlaySize", () => {
 });
 
 describe("clampOverlaySize", () => {
-  test("enforces minimum sizes", () => {
-    expect(clampOverlaySize({ width: 10, height: 10 }, viewport)).toEqual({
-      width: OVERLAY_MIN_WIDTH,
-      height: OVERLAY_MIN_HEIGHT,
+  test("clamps non-positive dimensions to a positive floor", () => {
+    expect(clampOverlaySize({ width: 0, height: -10 }, viewport)).toEqual({
+      width: 1,
+      height: 1,
     });
   });
 
-  test("caps at the preferred maximums", () => {
+  test("allows resizing freely up to the viewport bounds", () => {
+    expect(clampOverlaySize({ width: 1000, height: 800 }, viewport)).toEqual({
+      width: 1000,
+      height: 800,
+    });
+    expect(clampOverlaySize({ width: 120, height: 150 }, viewport)).toEqual({
+      width: 120,
+      height: 150,
+    });
+  });
+
+  test("caps at the viewport minus edge margin", () => {
     expect(clampOverlaySize({ width: 2000, height: 2000 }, viewport)).toEqual({
-      width: OVERLAY_MAX_WIDTH,
-      height: OVERLAY_MAX_HEIGHT,
-    });
-  });
-
-  test("keeps sizes inside the bounds", () => {
-    expect(clampOverlaySize({ width: 400, height: 500 }, viewport)).toEqual({
-      width: 400,
-      height: 500,
+      width: 1424,
+      height: 884,
     });
   });
 
@@ -87,17 +94,17 @@ describe("resizeFromDrag", () => {
     });
   });
 
-  test("clamps to the minimum size", () => {
-    expect(resizeFromDrag(start, { dx: 500, dy: 500 }, viewport)).toEqual({
-      width: OVERLAY_MIN_WIDTH,
-      height: OVERLAY_MIN_HEIGHT,
+  test("clamps to a positive floor when dragged past zero", () => {
+    expect(resizeFromDrag(start, { dx: 500, dy: 600 }, viewport)).toEqual({
+      width: 1,
+      height: 1,
     });
   });
 
-  test("clamps to the preferred maximum size", () => {
+  test("grows freely up to the viewport bounds", () => {
     expect(resizeFromDrag(start, { dx: -500, dy: -500 }, viewport)).toEqual({
-      width: OVERLAY_MAX_WIDTH,
-      height: OVERLAY_MAX_HEIGHT,
+      width: 900,
+      height: 884,
     });
   });
 
@@ -155,33 +162,44 @@ describe("resizeFromKeys", () => {
     });
   });
 
-  test("clamps key adjustments to the bounds", () => {
+  test("clamps key adjustments to viewport bounds", () => {
     expect(
-      resizeFromKeys(
-        { width: OVERLAY_MIN_WIDTH, height: OVERLAY_MIN_HEIGHT },
-        "ArrowDown",
-        viewport,
-      ),
-    ).toEqual({ width: OVERLAY_MIN_WIDTH, height: OVERLAY_MIN_HEIGHT });
+      resizeFromKeys({ width: 1, height: 1 }, "ArrowDown", viewport),
+    ).toEqual({ width: 1, height: 1 });
     expect(
-      resizeFromKeys(
-        { width: OVERLAY_MAX_WIDTH, height: OVERLAY_MAX_HEIGHT },
-        "ArrowUp",
-        viewport,
-        true,
-      ),
-    ).toEqual({ width: OVERLAY_MAX_WIDTH, height: OVERLAY_MAX_HEIGHT });
+      resizeFromKeys({ width: 1424, height: 884 }, "ArrowUp", viewport, true),
+    ).toEqual({ width: 1424, height: 884 });
   });
 });
 
 describe("restoreOverlaySize", () => {
-  test("clamps valid stored sizes", () => {
+  test("clamps valid stored sizes to the viewport", () => {
     expect(
       restoreOverlaySize({ width: 10000, height: 10000 }, viewport),
-    ).toEqual({ width: OVERLAY_MAX_WIDTH, height: OVERLAY_MAX_HEIGHT });
+    ).toEqual({ width: 1424, height: 884 });
   });
 
   test("ignores corrupt stored values", () => {
     expect(restoreOverlaySize({ width: "400", height: 500 }, viewport)).toBeNull();
+  });
+});
+
+describe("shouldAutoCollapse", () => {
+  test("collapses when width or height drops below the threshold", () => {
+    expect(
+      shouldAutoCollapse({ width: OVERLAY_COLLAPSE_WIDTH - 1, height: 400 }),
+    ).toBe(true);
+    expect(
+      shouldAutoCollapse({ width: 400, height: OVERLAY_COLLAPSE_HEIGHT - 1 }),
+    ).toBe(true);
+  });
+
+  test("stays open at or above the threshold", () => {
+    expect(
+      shouldAutoCollapse({
+        width: OVERLAY_COLLAPSE_WIDTH,
+        height: OVERLAY_COLLAPSE_HEIGHT,
+      }),
+    ).toBe(false);
   });
 });

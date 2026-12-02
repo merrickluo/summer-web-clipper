@@ -15,7 +15,7 @@ const Header = ({ subtitle, actions, showVersion = !actions }: HeaderProps) => {
     <div className="swc:bg-white swc:rounded-t-lg swc:flex swc:shrink-0 swc:items-center swc:border-b swc:border-gray-300 swc:py-2">
       <div className="swc:flex swc:ml-3 swc:items-center swc:w-full swc:min-w-0">
         <Icon className="swc:w-10 swc:h-10 swc:shrink-0" />
-        <div className="swc:flex swc:flex-col swc:ml-2 swc:flex-1 swc:min-w-0">
+        <div className="swc:flex swc:flex-col swc:ml-2 swc:flex-1 swc:min-w-0 swc:select-none">
           <div className="swc:flex swc:items-center swc:min-w-0">
             <span
               className="swc:text-lg swc:truncate swc:min-w-0"
