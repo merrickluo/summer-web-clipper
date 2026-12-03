@@ -43,24 +43,41 @@ Action Icon   injects script    React Overlay    Text/Transcript
 - `npm run package` - Creates .zip for store submission
 
 ## Verifying With Playwright
-Load the built extension into Chromium and drive it end to end. Unit tests do not cover extension APIs, storage events, or the overlay.
+Use `playwright-cli` (mise-managed `npm:@playwright/cli`) to load the built extension into Chromium and drive it end to end. Unit tests do not cover extension APIs, storage events, or the overlay.
 
 1. Build `public/` with `npm run build:chrome`.
-2. Copy it and add `"host_permissions": ["<all_urls>"]` to the copy's `manifest.json`. The test copy needs the permission because the action click that grants `activeTab` cannot be scripted; inject the content script directly instead (step 6).
-3. Launch a persistent context with `channel: "chromium"` and `headless: true`. Plain `headless: true` uses the headless shell, which ignores extensions.
-   ```js
-   const ctx = await chromium.launchPersistentContext(profile, {
-     headless: true,
-     channel: "chromium",
-     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
-   });
+2. Copy `public/` and patch the copy's `manifest.json`:
+   - `"host_permissions": ["<all_urls>"]` so the test can inject the content script; the action click that grants `activeTab` cannot be scripted.
+   - `"content_scripts": [{"matches": ["http://127.0.0.1:8765/*"], "js": ["dist/content.js"]}]` so the overlay mounts without the action.
+3. Write `.playwright/cli.config.json` (loaded automatically, or pass `--config`):
+   ```json
+   {
+     "browser": {
+       "browserName": "chromium",
+       "isolated": false,
+       "userDataDir": "/tmp/swc-playwright-profile",
+       "launchOptions": {
+         "channel": "chromium",
+         "args": [
+           "--disable-extensions-except=/tmp/swc-ext",
+           "--load-extension=/tmp/swc-ext"
+         ]
+       }
+     }
+   }
    ```
-4. Read the extension id from the service worker URL: `new URL(ctx.serviceWorkers()[0].url()).host`. The id derives from the unpacked path, so never hardcode it.
-5. Seed storage from the service worker: `sw.evaluate(() => chrome.storage.local.set({...}))`.
-6. Open the page, find its tab id, and inject the content script: `chrome.scripting.executeScript({target: {tabId}, files: ["dist/content.js"]})`.
-7. The overlay renders in a shadow root: `document.getElementById("swc-root").shadowRoot`.
-8. Drive the UI: options page at `chrome-extension://<id>/options.html`, provider select `#summarizers`, model input `input[list="claude-model-options"]` (or the matching provider), overlay toggle `window.dispatchEvent(new CustomEvent("swc:toggle-overlay"))`, close with `Escape`.
+   `isolated: false` is required. The default isolated launch adds `--no-startup-window`, and Chrome blocks the unpacked extension there. `channel: "chromium"` selects the full Chromium build; the default headless shell ignores extensions.
+4. Open the page: `playwright-cli --config .playwright/cli.config.json open http://127.0.0.1:8765/article.html`.
+5. Read the overlay: `playwright-cli eval "document.getElementById('swc-root').shadowRoot.querySelector('p[title]').textContent"`.
+6. Get the extension id and seed settings through the service worker:
+   ```bash
+   playwright-cli run-code "async (page) => page.context().serviceWorkers()[0].url()"
+   playwright-cli run-code "async (page) => page.context().serviceWorkers()[0].evaluate(() => chrome.storage.local.set({...}))"
+   ```
+   The id derives from the unpacked path, so never hardcode it.
+7. Drive settings in `chrome-extension://<id>/options.html`: provider select `#summarizers`, model input `input[list="claude-model-options"]` (or the matching provider). Switch tabs with `tab-list` and `tab-select <index>`.
+8. Toggle the overlay with `window.dispatchEvent(new CustomEvent("swc:toggle-overlay"))`; close it with `Escape`.
 9. Use a fresh profile directory per run, and headless only: this environment has no X server.
-10. To prove a fix, run the same script against an `origin/main` build. The old behavior must differ.
+10. To prove a fix, run the same flow against an `origin/main` build. The old behavior must differ.
 
-The Playwright library ships with the shared `playwright-mcp` mise package. Import it from `~/.local/share/mise/installs/npm-playwright-mcp/<version>/node_modules/.mise/playwright@<version>/node_modules/playwright/index.mjs`. Add `@playwright/test` when the harness becomes permanent.
+With a test copy that keeps `content_scripts`, no service worker access is needed; the service worker is only for seeding storage.
