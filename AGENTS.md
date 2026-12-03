@@ -75,7 +75,7 @@ Use `playwright-cli` (mise-managed `npm:@playwright/cli`) to load the built exte
    playwright-cli run-code "async (page) => page.context().serviceWorkers()[0].evaluate(() => chrome.storage.local.set({...}))"
    ```
    The id derives from the unpacked path, so never hardcode it.
-7. Drive settings in `chrome-extension://<id>/options.html`: provider select `#summarizers`, model input `input[list="claude-model-options"]` (or the matching provider). Switch tabs with `tab-list` and `tab-select <index>`.
+7. Drive settings in `chrome-extension://<id>/options.html`: open the page with `tab-new`, click the `Summary` tab (ref from `snapshot`), then use the provider select `#summarizers` and the model input `input[list="claude-model-options"]` (or the matching provider). Switch tabs with `tab-list` and `tab-select <index>`.
 8. Toggle the overlay with `window.dispatchEvent(new CustomEvent("swc:toggle-overlay"))`; close it with `Escape`.
 9. Use a fresh profile directory per run, and headless only: this environment has no X server.
 10. To prove a fix, run the same flow against an `origin/main` build. The old behavior must differ.
