@@ -1,5 +1,7 @@
 import { localStorageGet, localStorageSet } from "./browser";
 
+export const DEFAULT_TIMEOUT_SECONDS = 30;
+
 export interface Settings {
   selectedSummarizer?: string;
   summarizers?: Record<string, any>;
@@ -9,10 +11,13 @@ export interface Settings {
 
 export type SettingsActionType =
   | "general/setAutoSummary"
+  | "general/setLanguage"
+  | "general/setTimeout"
   | "summarizers/select"
   | "summarizers/claude/setApikey"
   | "summarizers/claude/setClaudeModel"
   | "summarizers/gemini/setApikey"
+  | "summarizers/gemini/setBaseurl"
   | "summarizers/gemini/setGeminiModel"
   | "summarizers/openai/update"
   | "exporters/orgmode/setTemplate";
@@ -33,6 +38,24 @@ export const updateSettings = async (
         general: {
           ...settings.general,
           autoSummary: action.payload,
+        },
+      };
+      break;
+    case "general/setLanguage":
+      settings = {
+        ...settings,
+        general: {
+          ...settings.general,
+          language: action.payload as string,
+        },
+      };
+      break;
+    case "general/setTimeout":
+      settings = {
+        ...settings,
+        general: {
+          ...settings.general,
+          timeout: action.payload as number,
         },
       };
       break;
@@ -77,6 +100,19 @@ export const updateSettings = async (
           gemini: {
             ...settings.summarizers?.gemini,
             apikey: action.payload as string,
+          },
+        },
+      };
+
+      break;
+    case "summarizers/gemini/setBaseurl":
+      settings = {
+        ...settings,
+        summarizers: {
+          ...settings.summarizers,
+          gemini: {
+            ...settings.summarizers?.gemini,
+            baseurl: action.payload as string,
           },
         },
       };

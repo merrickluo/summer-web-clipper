@@ -10,7 +10,7 @@ import {
 describe("model catalog", () => {
   test("provides updated built-in defaults for Claude and Gemini", () => {
     expect(DEFAULT_CLAUDE_MODEL).toBe("claude-haiku-5-5");
-    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
+    expect(DEFAULT_GEMINI_MODEL).toBe("gemini-4-hydrogen");
     expect(CLAUDE_MODELS).toEqual([
       "claude-haiku-5-5",
       "claude-sonnet-5-5",
@@ -54,7 +54,7 @@ describe("model catalog", () => {
       "deepseek-flash",
       "deepseek-v4-pro",
     ]);
-    expect(byUrl["https://opencode.ai/zen/go"]).toEqual([
+    expect(byUrl["https://opencode.ai/inference/go"]).toEqual([
       "glm-5.3-flash",
       "deepseek-v4.1-flash",
       "kimi-k3",

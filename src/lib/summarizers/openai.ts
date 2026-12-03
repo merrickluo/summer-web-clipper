@@ -1,4 +1,5 @@
 import { Doc } from "@lib/readbility";
+import { REQUEST_TIMEOUT_MS } from "../http";
 import { getCompletion } from "../api/openai";
 import { sanitizeContent, systemPrompt } from "./utils";
 
@@ -25,10 +26,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
         content: sanitizeContent(`${doc.title}\n${doc.textContent}`),
       },
     ],
-    {
-      serviceTier: options.serviceTier,
-      lowVerbosity: options.lowVerbosity,
-    },
+    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
   );
 };
 

@@ -27,7 +27,7 @@ describe("summarizerMeta", () => {
     expect(summarizerMeta(settings({ selectedSummarizer: "gemini" }))).toEqual({
       id: "gemini",
       name: "Gemini",
-      model: "gemini-3.5-flash-lite",
+      model: "gemini-4-hydrogen",
     });
   });
 
@@ -50,7 +50,7 @@ describe("summarizerMeta", () => {
           summarizers: { gemini: { model: "  " } },
         }),
       )?.model,
-    ).toBe("gemini-3.5-flash-lite");
+    ).toBe("gemini-4-hydrogen");
   });
 
   test("has no model for an openai compatible backend before setup", () => {
@@ -100,7 +100,7 @@ describe("formatSummaryMeta", () => {
 describe("resolveModel", () => {
   test("falls back to the provider default", () => {
     expect(resolveModel("claude", undefined)).toBe("claude-haiku-5-5");
-    expect(resolveModel("gemini", {})).toBe("gemini-3.5-flash-lite");
+    expect(resolveModel("gemini", {})).toBe("gemini-4-hydrogen");
   });
 
   test("prefers a configured model and trims it", () => {
@@ -110,7 +110,7 @@ describe("resolveModel", () => {
   });
 
   test("treats a blank configured model as unset", () => {
-    expect(resolveModel("gemini", { model: "  " })).toBe("gemini-3.5-flash-lite");
+    expect(resolveModel("gemini", { model: "  " })).toBe("gemini-4-hydrogen");
   });
 
   test("has no default for an unconfigured openai backend", () => {

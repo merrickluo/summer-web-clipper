@@ -23,7 +23,9 @@ export const GEMINI_MODELS: string[] = [
   "gemini-4-argon",
 ];
 
-export const DEFAULT_GEMINI_MODEL = GEMINI_MODELS[0];
+export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+
+export const DEFAULT_GEMINI_BASEURL = "https://generativelanguage.googleapis.com";
 
 export const OPENAI_PROVIDERS: OpenAIProviderPreset[] = [
   {
@@ -49,7 +51,7 @@ export const OPENAI_PROVIDERS: OpenAIProviderPreset[] = [
     models: ["deepseek-flash", "deepseek-v4-pro"],
   },
   {
-    baseurl: "https://opencode.ai/zen/go",
+    baseurl: "https://opencode.ai/inference/go",
     models: [
       "glm-5.3-flash",
       "deepseek-v4.1-flash",

@@ -29,9 +29,18 @@ const jsonResponse = (body: unknown, status = 200) =>
   });
 
 describe("modelCacheKey", () => {
-  test("keys claude and gemini by provider id", () => {
+  test("keys claude by provider id", () => {
     expect(modelCacheKey("claude")).toBe("claude");
+  });
+
+  test("keys gemini by baseurl when it overrides the official endpoint", () => {
     expect(modelCacheKey("gemini")).toBe("gemini");
+    expect(
+      modelCacheKey("gemini", "https://generativelanguage.googleapis.com"),
+    ).toBe("gemini");
+    expect(modelCacheKey("gemini", "https://gemini-proxy.test/")).toBe(
+      "gemini:https://gemini-proxy.test",
+    );
   });
 
   test("keys openai-compatible endpoints by normalized baseurl", () => {
@@ -139,22 +148,27 @@ describe("fetchProviderModels", () => {
     });
   });
 
-  test("maps OpenCode Go baseurl to its models endpoint", async () => {
+  test("fetches Gemini models from a baseurl override", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({
-        data: [{ id: "glm-5.3-flash" }, { id: "kimi-k3" }],
+        models: [
+          {
+            name: "models/gemini-4-hydrogen",
+            supportedGenerationMethods: ["generateContent"],
+          },
+        ],
       }),
     );
 
     const models = await fetchProviderModels({
-      provider: "openai",
-      baseurl: "https://opencode.ai/zen/go",
-      apikey: "sk-oc",
+      provider: "gemini",
+      apikey: "gem-key",
+      baseurl: "https://gemini-proxy.test/",
     });
 
-    expect(models).toEqual(["glm-5.3-flash", "kimi-k3"]);
+    expect(models).toEqual(["gemini-4-hydrogen"]);
     const [url] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://opencode.ai/inference/go/v1/models");
+    expect(url).toBe("https://gemini-proxy.test/v1beta/models?pageSize=100");
   });
 
   test("allows OpenAI-compatible fetch without an API key for local endpoints", async () => {

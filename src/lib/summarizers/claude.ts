@@ -1,6 +1,6 @@
 import { Doc } from "@lib/readbility";
 import { requireModel } from "./meta";
-import { fetchWithTimeout } from "../http";
+import { REQUEST_TIMEOUT_MS, fetchWithTimeout } from "../http";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 interface ClaudeMessageResponse {
@@ -34,6 +34,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
       }),
     },
     "Claude",
+    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
   );
 
   if (!response.ok) {

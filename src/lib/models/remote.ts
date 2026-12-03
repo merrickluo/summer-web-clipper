@@ -1,5 +1,9 @@
 import { fetchWithTimeout, readJsonResponse } from "@lib/http";
-import { ModelProviderId, normalizeBaseUrl } from "./catalog";
+import {
+  DEFAULT_GEMINI_BASEURL,
+  ModelProviderId,
+  normalizeBaseUrl,
+} from "./catalog";
 
 export const MODEL_CACHE_STORAGE_KEY = "modelCache";
 
@@ -50,16 +54,15 @@ export const modelCacheKey = (
     return `openai:${normalizeBaseUrl(baseurl)}`;
   }
 
-  return provider;
-};
+  if (provider === "gemini") {
+    const normalized = normalizeBaseUrl(baseurl);
 
-const openAIModelsUrl = (baseurl: string): string => {
-  const normalized = normalizeBaseUrl(baseurl);
-  if (normalized === "https://opencode.ai/zen/go") {
-    return "https://opencode.ai/inference/go/v1/models";
+    if (normalized && normalized !== DEFAULT_GEMINI_BASEURL) {
+      return `gemini:${normalized}`;
+    }
   }
 
-  return `${normalized}/v1/models`;
+  return provider;
 };
 
 const fetchClaudeModels = async (apikey?: string): Promise<string[]> => {
@@ -92,14 +95,18 @@ const fetchClaudeModels = async (apikey?: string): Promise<string[]> => {
   );
 };
 
-const fetchGeminiModels = async (apikey?: string): Promise<string[]> => {
+const fetchGeminiModels = async (
+  apikey?: string,
+  baseurl?: string,
+): Promise<string[]> => {
   const key = apikey?.trim();
   if (!key) {
     throw new Error("Google API key not set");
   }
 
+  const normalized = normalizeBaseUrl(baseurl) || DEFAULT_GEMINI_BASEURL;
   const response = await fetchWithTimeout(
-    "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
+    `${normalized}/v1beta/models?pageSize=100`,
     {
       method: "GET",
       headers: {
@@ -145,7 +152,7 @@ const fetchOpenAIModels = async (
   }
 
   const response = await fetchWithTimeout(
-    openAIModelsUrl(normalized),
+    `${normalized}/v1/models`,
     {
       method: "GET",
       headers,
@@ -171,7 +178,7 @@ export const fetchProviderModels = async (
     case "claude":
       return fetchClaudeModels(params.apikey);
     case "gemini":
-      return fetchGeminiModels(params.apikey);
+      return fetchGeminiModels(params.apikey, params.baseurl);
     case "openai":
       return fetchOpenAIModels(params.baseurl, params.apikey);
   }
