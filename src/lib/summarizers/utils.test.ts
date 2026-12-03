@@ -1,4 +1,8 @@
-import { sanitizeContent, systemPrompt } from "./utils";
+import {
+  DEFAULT_SYSTEM_PROMPT_TEMPLATE,
+  sanitizeContent,
+  systemPrompt,
+} from "./utils";
 
 describe("sanitize string", () => {
   test("replace multiple spaces to one", () => {
@@ -26,5 +30,29 @@ describe("systemPrompt", () => {
     expect(prompt).toMatch(/brief|short|concise/i);
     expect(prompt).toMatch(/bullet/i);
     expect(prompt).not.toMatch(/\b(thorough|in-depth|complex|comprehensive)\b/i);
+  });
+
+  test("fills every language placeholder in the default template", () => {
+    expect(systemPrompt("de")).toBe(
+      DEFAULT_SYSTEM_PROMPT_TEMPLATE.replaceAll("{{language}}", "de"),
+    );
+    expect(systemPrompt("de")).not.toContain("{{language}}");
+  });
+
+  test("fills every language placeholder in a custom template", () => {
+    expect(
+      systemPrompt("French", "Write in {{language}}. Output {{language}} only."),
+    ).toBe("Write in French. Output French only.");
+  });
+
+  test("keeps a custom template without a placeholder verbatim", () => {
+    expect(systemPrompt("de", "Summarize briefly.")).toBe(
+      "Summarize briefly.",
+    );
+  });
+
+  test("falls back to the default template when the custom one is blank", () => {
+    expect(systemPrompt("de", "")).toBe(systemPrompt("de"));
+    expect(systemPrompt("de", "   \n ")).toBe(systemPrompt("de"));
   });
 });

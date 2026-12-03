@@ -43,6 +43,27 @@ describe("Claude summarizer", () => {
     expect(JSON.parse(init.body).system).toContain("in de");
   });
 
+  test("uses a custom system prompt with the document language filled in", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await ClaudeSummarizer.summarize(doc, {
+      ...settings,
+      systemPrompt: "Answer in {{language}} only.",
+    });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body).system).toBe("Answer in de only.");
+  });
+
+  test("prefers the configured summary language over the document language", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await ClaudeSummarizer.summarize(doc, { ...settings, language: "fr" });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body).system).toContain("in fr");
+  });
+
   test("rejects with a clear error when options are undefined", async () => {
     await expect(ClaudeSummarizer.summarize(doc, undefined)).rejects.toThrow(
       "Claude API key not set",

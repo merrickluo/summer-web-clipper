@@ -1,4 +1,9 @@
-import { loadPublicSettings, publicSettings, Settings } from "./settings";
+import {
+  loadPublicSettings,
+  publicSettings,
+  Settings,
+  updateSettings,
+} from "./settings";
 
 const SECRET = "sk-live-super-secret";
 
@@ -80,6 +85,52 @@ describe("publicSettings", () => {
     expect(publicSettings(undefined as unknown as Settings)).toEqual({
       selectedSummarizer: undefined,
       general: { autoSummary: undefined },
+    });
+  });
+});
+
+describe("updateSettings", () => {
+  afterEach(() => {
+    delete (globalThis as any).chrome;
+  });
+
+  test("stores the shared system prompt under general", async () => {
+    const set = jest.fn().mockResolvedValue(undefined);
+    (globalThis as any).chrome = { storage: { local: { set } } };
+
+    const updated = await updateSettings(
+      { general: { autoSummary: true } },
+      {
+        type: "general/setSystemPrompt",
+        payload: "Summarize in {{language}}",
+      },
+    );
+
+    expect(updated.general).toEqual({
+      autoSummary: true,
+      systemPrompt: "Summarize in {{language}}",
+    });
+    expect(set).toHaveBeenCalledWith(updated);
+  });
+
+  test("keeps provider settings when storing the prompt", async () => {
+    const set = jest.fn().mockResolvedValue(undefined);
+    (globalThis as any).chrome = { storage: { local: { set } } };
+
+    const updated = await updateSettings(
+      {
+        selectedSummarizer: "claude",
+        general: { language: "en" },
+        summarizers: { claude: { apikey: "key" } },
+      },
+      { type: "general/setSystemPrompt", payload: "Answer in {{language}}" },
+    );
+
+    expect(updated.selectedSummarizer).toBe("claude");
+    expect(updated.summarizers).toEqual({ claude: { apikey: "key" } });
+    expect(updated.general).toEqual({
+      language: "en",
+      systemPrompt: "Answer in {{language}}",
     });
   });
 });

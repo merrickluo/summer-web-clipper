@@ -9,7 +9,7 @@ const getCompletion = async (
   baseurl: string,
   apikey: string,
   model: string,
-  language: string,
+  prompt: string,
   content: string,
   timeoutMs: number
 ): Promise<string> => {
@@ -31,7 +31,7 @@ const getCompletion = async (
           ],
         },
       ],
-      systemInstruction: systemPrompt(language),
+      systemInstruction: prompt,
     },
     { baseUrl: baseurl, timeout: timeoutMs },
   );
@@ -47,11 +47,12 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
   const baseurl = options.baseurl || DEFAULT_GEMINI_BASEURL;
   const language = options.language || doc.language;
   const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
+  const prompt = systemPrompt(language, options.systemPrompt);
   return await getCompletion(
     baseurl,
     options.apikey,
     model,
-    language,
+    prompt,
     sanitized,
     options.timeoutMs ?? REQUEST_TIMEOUT_MS,
   );

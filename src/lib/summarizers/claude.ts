@@ -13,6 +13,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
   }
 
   const model = requireModel("claude", options);
+  const language = options.language || doc.language;
   const docXml = `<document>${doc.title}\n${sanitizeContent(
     doc.textContent,
   )}</document>`;
@@ -29,7 +30,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
       body: JSON.stringify({
         model,
         max_tokens: 1536,
-        system: systemPrompt(doc.language),
+        system: systemPrompt(language, options.systemPrompt),
         messages: [{ role: "user", content: docXml }],
       }),
     },
