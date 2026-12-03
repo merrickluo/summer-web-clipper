@@ -6,17 +6,17 @@
     "clean": "rm -rf public/dist public/manifest.json",
     "build:chrome": "tsx scripts/build.ts chrome",
     "build:firefox": "tsx scripts/build.ts firefox",
-    "package:chrome": "npm run clean && RELEASE=1 npm run build:chrome && web-ext build -s public -a build/chrome --overwrite-dest",
-    "package:firefox": "npm run clean && RELEASE=1 npm run build:firefox && web-ext build -s public -a build/firefox --overwrite-dest",
-    "package": "npm run package:chrome && npm run package:firefox",
+    "package:chrome": "pnpm run clean && RELEASE=1 pnpm run build:chrome && web-ext build -s public -a build/chrome --overwrite-dest",
+    "package:firefox": "pnpm run clean && RELEASE=1 pnpm run build:firefox && web-ext build -s public -a build/firefox --overwrite-dest",
+    "package": "pnpm run package:chrome && pnpm run package:firefox",
     "size": "wc -c build/chrome/*.zip build/firefox/*.zip",
     "test": "jest"
   },
   "type": "module",
-  "packageManager": "npm@11.20.0",
+  "packageManager": "pnpm@11.20.0",
   "engines": {
     "node": "26.x",
-    "npm": "11.x"
+    "pnpm": "11.x"
   },
   "repository": {
     "type": "git",
@@ -43,10 +43,12 @@
     "react-icons": "^5.7.0"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@thedutchcoder/postcss-rem-to-px": "^0.0.2",
     "@types/chrome": "^0.3.9",
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.1.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "daisyui": "^5.8.3",
@@ -59,9 +61,5 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "web-ext": "^10.8.0"
-  },
-  "allowScripts": {
-    "@parcel/watcher@2.6.0": false,
-    "esbuild@0.28.2": true
   }
 }

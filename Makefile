@@ -3,26 +3,26 @@
 all: build
 
 build-chrome:
-	npm run build:chrome
+	pnpm run build:chrome
 
 build-firefox:
-	npm run build:firefox
+	pnpm run build:firefox
 
 dev-chrome:
-	npm run build:chrome -- --watch
+	pnpm run build:chrome --watch
 
 dev-firefox:
-	npm run build:firefox -- --watch
+	pnpm run build:firefox --watch
 
 package:
-	npm run package
+	pnpm run package
 
 release:
 ifeq ($(version),)
 	$(error version is not set)
 endif
-	npm version $(version) -m "ci: release $(version)"
+	pnpm version $(version) -m "ci: release $(version)"
 	git push --atomic origin v$(version) main
 
 clean:
-	npm run clean
+	pnpm run clean

@@ -32,20 +32,20 @@ Action Icon   injects script    React Overlay    Text/Transcript
 ## Worktrees
 - Every change uses a worktree at `.worktrees/<slug>`, branch named for the change (`fix/...`, `chore/...`). The directory is git-ignored.
 - Base it on `origin/main`: `git worktree add .worktrees/<slug> -b <branch> origin/main`.
-- Link dependencies instead of reinstalling: `ln -s <checkout>/node_modules .worktrees/<slug>/node_modules`.
+- Run `pnpm install` in the worktree. pnpm reuses the shared content-addressable store, so dependencies are not copied into each worktree.
 - Run tests and builds inside the worktree. Leave the main checkout clean.
 
 ## Build/Test Commands
-- `npm run build:chrome` / `npm run build:firefox` - Platform builds into `public/`
-- `npx tsc --noEmit` - Typecheck
-- `npm test -- src/lib/readbility.test.ts` - Single test file
-- `npm test` - Full suite
-- `npm run package` - Creates .zip for store submission
+- `pnpm run build:chrome` / `pnpm run build:firefox` - Platform builds into `public/`
+- `pnpm exec tsc --noEmit` - Typecheck
+- `pnpm test src/lib/readbility.test.ts` - Single test file
+- `pnpm test` - Full suite
+- `pnpm run package` - Creates .zip for store submission
 
 ## Verifying With Playwright
 Use `playwright-cli` (mise-managed `npm:@playwright/cli`) to load the built extension into Chromium and drive it end to end. Unit tests do not cover extension APIs, storage events, or the overlay.
 
-1. Build `public/` with `npm run build:chrome`.
+1. Build `public/` with `pnpm run build:chrome`.
 2. Copy `public/` and patch the copy's `manifest.json`:
    - `"host_permissions": ["<all_urls>"]` so the test can inject the content script; the action click that grants `activeTab` cannot be scripted.
    - `"content_scripts": [{"matches": ["http://127.0.0.1:8765/*"], "js": ["dist/content.js"]}]` so the overlay mounts without the action.
