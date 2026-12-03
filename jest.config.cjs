@@ -9,6 +9,7 @@ module.exports = {
   preset: "ts-jest/presets/default-esm",
   testEnvironment: "node",
   roots: ["<rootDir>"],
+  testPathIgnorePatterns: ["/node_modules/", "<rootDir>/.worktrees/"],
   modulePaths: ["<rootDir>"],
   moduleNameMapper: {
     ...pathsToModuleNameMapper(compilerOptions.paths, {
