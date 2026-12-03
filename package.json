@@ -1,6 +1,6 @@
 {
   "name": "Summer Web Clipper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An universal web clipper with AI generated summary.",
   "scripts": {
     "clean": "rm -rf public/dist public/manifest.json",
