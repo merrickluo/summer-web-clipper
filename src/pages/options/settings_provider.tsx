@@ -1,51 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { SettingsFormProps } from "@components/types";
+import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { createDebouncedQueue } from "@lib/debounce";
 import {
   loadSettings,
   Settings,
   SettingsAction,
   updateSettings,
 } from "@lib/settings";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createDebouncedQueue } from "@lib/debounce";
 
 const SAVE_DEBOUNCE_MS = 500;
 const SAVED_STATUS_MS = 2000;
 
-interface SettingWrapperProps {
-  title: string;
-  Content: React.FC<SettingsFormProps>;
-}
-
-interface SaveStatusProps {
+interface SettingsContextValue {
+  settings?: Settings;
+  dispatch: (action: SettingsAction) => void;
   saving: boolean;
   saved: boolean;
   error: boolean;
 }
 
-export const SaveStatus = ({ saving, saved, error }: SaveStatusProps) => {
-  const text = saving
-    ? "Saving…"
-    : error
-      ? "Save failed"
-      : saved
-        ? "Saved"
-        : "";
+const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-  return (
-    <span
-      role="status"
-      aria-live="polite"
-      className="text-sm text-muted"
-    >
-      {text}
-    </span>
-  );
+export const useSettings = () => {
+  const context = useContext(SettingsContext);
+  if (!context) {
+    throw new Error("useSettings must be used inside SettingsProvider");
+  }
+  return context;
 };
 
-const SettingWrapper = ({ title, Content }: SettingWrapperProps) => {
+export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const queryClient = useQueryClient();
-  const { isLoading, data } = useQuery<Settings>({
+  const { data } = useQuery<Settings>({
     queryKey: ["settings"],
     queryFn: loadSettings,
   });
@@ -100,19 +87,18 @@ const SettingWrapper = ({ title, Content }: SettingWrapperProps) => {
     return () => clearTimeout(timeout);
   }, [savedCount]);
 
-  if (isLoading || !data) {
-    return <div>Loading Settings</div>;
-  }
+  const value = useMemo<SettingsContextValue>(
+    () => ({
+      settings: data,
+      dispatch: queue.enqueue,
+      saving: isPending,
+      saved: showSaved,
+      error: isError,
+    }),
+    [data, queue, isPending, showSaved, isError],
+  );
 
   return (
-    <div className="flex flex-col my-2">
-      <div className="flex flex-row items-baseline justify-between pb-2 mb-2">
-        <h1 className="font-bold text-2xl">{title}</h1>
-        <SaveStatus saving={isPending} saved={showSaved} error={isError} />
-      </div>
-      <Content settings={data} dispatch={queue.enqueue} />
-    </div>
+    <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
   );
 };
-
-export default SettingWrapper;

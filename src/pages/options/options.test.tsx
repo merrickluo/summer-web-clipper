@@ -18,20 +18,49 @@ const render = () =>
   renderToStaticMarkup(<Options queryClient={seededClient()} />);
 
 describe("Options", () => {
-  test("renders exactly one h1 on the page", () => {
-    expect(render().match(/<h1/g) ?? []).toHaveLength(1);
-  });
-
-  test("exposes the settings sections as tabs, not headings", () => {
+  test("renders exactly one h1 for the page", () => {
     const html = render();
 
-    expect(html).toContain('role="tablist"');
-    expect(html).toContain('role="tab"');
-    expect(html).toContain('aria-selected="true"');
-    expect(html).toContain('aria-selected="false"');
+    expect(html.match(/<h1/g) ?? []).toHaveLength(1);
+    expect(html).toContain(">Settings</h1>");
   });
 
-  test("aligns the header icon with the nav column", () => {
-    expect(render()).toContain('class="-ml-3"');
+  test("renders every settings section on one continuous page", () => {
+    const html = render();
+
+    expect(html).toContain('id="general"');
+    expect(html).toContain('id="summary"');
+    expect(html).toContain('id="export"');
+    expect(html.match(/<h2/g) ?? []).toHaveLength(3);
+    expect(html).toContain(">General</h2>");
+    expect(html).toContain(">Summary</h2>");
+    expect(html).toContain(">Export</h2>");
+  });
+
+  test("describes each section", () => {
+    const html = render();
+
+    expect(html).toContain("Configure default clipping and summary behavior.");
+    expect(html).toContain("Choose an AI provider and configure model access.");
+    expect(html).toContain("Configure how summaries and clips are exported.");
+  });
+
+  test("links the nav to the section anchors instead of switching tabs", () => {
+    const html = render();
+
+    expect(html).toContain('aria-label="Settings sections"');
+    expect(html).toContain('href="#general"');
+    expect(html).toContain('href="#summary"');
+    expect(html).toContain('href="#export"');
+    expect(html).not.toContain('role="tab"');
+    expect(html).not.toContain('role="tablist"');
+  });
+
+  test("marks the section in view for assistive tech", () => {
+    expect(render()).toContain('aria-current="true"');
+  });
+
+  test("renders without negative margin alignment hacks", () => {
+    expect(render()).not.toContain('class="-ml-3"');
   });
 });

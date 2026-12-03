@@ -1,4 +1,5 @@
 import { SettingsFormProps } from "@src/components/types";
+import { FormField } from "@components/settings/settings_layout";
 import { CLAUDE_MODELS, DEFAULT_CLAUDE_MODEL } from "@lib/models/catalog";
 import { SyntheticEvent, useState } from "react";
 import { ModelInput } from "./model_input";
@@ -24,21 +25,34 @@ const ClaudeSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="fieldset mt-3">
-      <legend className="fieldset-legend text-muted">
-        Claude AI
-      </legend>
-
-      <label className="floating-label mt-4">
-        <span>API Key</span>
+    <div className="flex flex-col gap-4">
+      <FormField
+        label="API Key"
+        htmlFor="claude-apikey"
+        hint={
+          <>
+            Find your API key in the{" "}
+            <a
+              className="link link-hover underline"
+              href="https://console.anthropic.com/account/keys"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Anthropic Dashboard
+            </a>
+            .
+          </>
+        }
+      >
         <input
           type="password"
-          id="apikey"
+          id="claude-apikey"
           className="input w-full"
           onChange={handleSetApikey}
           defaultValue={claude.apikey || ""}
         />
-      </label>
+      </FormField>
+
       <ModelInput
         provider="claude"
         listId="claude-model-options"
@@ -47,19 +61,7 @@ const ClaudeSettings = ({ settings, dispatch }: SettingsFormProps) => {
         apikey={apikey}
         onChange={handleSetClaudeModel}
       />
-
-      <p className="text-sm text-gray-500 mt-2">
-        <span>Find your API Key in the</span>
-        <a
-          className="underline hover:text-blue-600 ml-1"
-          href="https://console.anthropic.com/account/keys"
-          target="_blank"
-        >
-          Anthropic Dashboard
-        </a>
-        <span>.</span>
-      </p>
-    </fieldset>
+    </div>
   );
 };
 

@@ -6,8 +6,12 @@ const render = () =>
   renderToStaticMarkup(<OrgModeSettings settings={{}} dispatch={jest.fn()} />);
 
 describe("OrgModeSettings", () => {
-  test("keeps the template label clear of the fieldset legend", () => {
-    expect(render()).toContain('class="floating-label mt-4"');
+  test("renders a static label for the template textarea with double-brace placeholders", () => {
+    const html = render();
+
+    expect(html).toContain('for="template"');
+    expect(html).not.toContain("floating-label");
+    expect(html).toContain("ref={{url}}&amp;title={{title}}&amp;body={{summary}}");
   });
 
   test("documents the supported template variables inline", () => {

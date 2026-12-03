@@ -2,10 +2,3 @@
 @plugin "daisyui";
 
 @import "../style.css";
-
-/* form labels */
-@utility floating-label {
-    span {
-        @apply text-muted;
-    }
-}
