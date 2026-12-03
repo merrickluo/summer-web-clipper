@@ -1,4 +1,5 @@
 import { SettingsFormProps } from "@src/components/types";
+import { FormField } from "@components/settings/settings_layout";
 import { useMemo, useState } from "react";
 import { builtinModelsFor, OPENAI_PROVIDERS } from "@lib/models/catalog";
 import { ModelInput } from "./model_input";
@@ -18,16 +19,11 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="fieldset mt-2">
-      <legend className="fieldset-legend text-muted">
-        OpenAI Compatible
-      </legend>
-
-      <label className="floating-label mt-4">
-        <span>API Key</span>
+    <div className="flex flex-col gap-4">
+      <FormField label="API Key" htmlFor="openai-apikey">
         <input
           type="password"
-          id="apikey"
+          id="openai-apikey"
           onChange={(event) => {
             const value = event.currentTarget.value;
             setApikey(value);
@@ -36,11 +32,11 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
           className="input w-full"
           defaultValue={openai.apikey || ""}
         />
-      </label>
+      </FormField>
 
-      <label className="floating-label mt-4">
-        <span>Base URL</span>
+      <FormField label="Base URL" htmlFor="openai-baseurl">
         <input
+          id="openai-baseurl"
           type="text"
           placeholder="https://api.openai.com"
           defaultValue={openai.baseurl}
@@ -58,7 +54,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
             <option key={p.baseurl} value={p.baseurl} />
           ))}
         </datalist>
-      </label>
+      </FormField>
 
       <ModelInput
         provider="openai"
@@ -69,7 +65,7 @@ const OpenAISettings = ({ settings, dispatch }: SettingsFormProps) => {
         baseurl={baseurl}
         onChange={(model) => updateOpenAI({ model })}
       />
-    </fieldset>
+    </div>
   );
 };
 

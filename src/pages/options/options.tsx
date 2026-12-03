@@ -1,14 +1,18 @@
 import { useCallback, useState } from "react";
-import { AiOutlineExport, AiOutlineSetting } from "react-icons/ai";
-import { GiArtificialIntelligence } from "react-icons/gi";
+import {
+  AiOutlineExport,
+  AiOutlineFileText,
+  AiOutlineSetting,
+} from "react-icons/ai";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import pkg from "../../../package.json";
+import Icon from "@assets/icon";
 import SettingWrapper from "./setting_wrapper";
 import MenuItem from "@components/menu_item";
 import GeneralSettings from "@components/settings/general_settings";
 import ExportSettings from "@components/settings/export_settings";
 import SummarySettings from "@components/settings/summary_settings";
-import Header from "@components/header";
 
 const defaultQueryClient = new QueryClient({
   defaultOptions: {
@@ -19,14 +23,28 @@ const defaultQueryClient = new QueryClient({
   },
 });
 
+const appVersion =
+  typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : pkg.version;
+
 const settingPages = [
-  { title: "General", Icon: AiOutlineSetting, Component: GeneralSettings },
+  {
+    title: "General",
+    description: "Configure default clipping and summary behavior.",
+    Icon: AiOutlineSetting,
+    Component: GeneralSettings,
+  },
   {
     title: "Summary",
-    Icon: GiArtificialIntelligence,
+    description: "Choose an AI provider and configure model access.",
+    Icon: AiOutlineFileText,
     Component: SummarySettings,
   },
-  { title: "Export", Icon: AiOutlineExport, Component: ExportSettings },
+  {
+    title: "Export",
+    description: "Configure how summaries and clips are exported.",
+    Icon: AiOutlineExport,
+    Component: ExportSettings,
+  },
 ];
 
 interface OptionsProps {
@@ -38,50 +56,66 @@ export const Options = ({
 }: OptionsProps) => {
   const [selectedPage, setSelectedPage] = useState(settingPages[0]);
 
-  const handleMenuClick = useCallback(
-    (title: string) => {
-      const page = settingPages.find((p) => {
-        return p.title == title;
-      });
-
-      if (page) {
-        setSelectedPage(page);
-      }
-    },
-    [setSelectedPage],
-  );
+  const handleMenuClick = useCallback((title: string) => {
+    const page = settingPages.find((p) => p.title === title);
+    if (page) {
+      setSelectedPage(page);
+    }
+  }, []);
 
   return (
-    <main>
-      {/* offset the header's own ml-3 so its icon lines up with the nav column */}
-      <div className="-ml-3">
-        <Header subtitle="Options" />
-      </div>
-      <div className="flex flex-row mt-10">
-        <nav
-          role="tablist"
-          aria-label="Settings sections"
-          className="w-1/4"
-        >
-          {settingPages.map(({ title, Icon }) => (
-            <MenuItem
-              key={title}
-              title={title}
-              icon={<Icon />}
-              selected={selectedPage.title == title}
-              onClick={handleMenuClick}
-            />
-          ))}
-        </nav>
-        <div className="w-2/3 px-20">
-          <QueryClientProvider client={queryClient}>
-            <SettingWrapper
-              title={selectedPage.title}
-              Content={selectedPage.Component}
-            />
-          </QueryClientProvider>
+    <div className="min-h-screen">
+      <header className="bg-base-100 border-b border-base-300">
+        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0 select-none">
+            <Icon className="w-8 h-8 shrink-0" />
+            <div className="flex items-baseline gap-2 min-w-0">
+              <span
+                className="text-base font-semibold truncate"
+                title={`${pkg.name} ${appVersion}`}
+              >
+                {pkg.name}
+              </span>
+              <span className="text-xs text-muted font-mono shrink-0">
+                v{appVersion}
+              </span>
+            </div>
+          </div>
+          <span className="text-xs font-medium text-muted uppercase tracking-wider shrink-0">
+            Options
+          </span>
         </div>
-      </div>
-    </main>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-6 py-8">
+        <div className="flex flex-col md:flex-row gap-8 items-start">
+          <nav
+            role="tablist"
+            aria-label="Settings sections"
+            className="flex flex-row md:flex-col gap-1 w-full md:w-52 shrink-0 md:sticky md:top-8 overflow-x-auto pb-1 md:pb-0"
+          >
+            {settingPages.map(({ title, Icon: PageIcon }) => (
+              <MenuItem
+                key={title}
+                title={title}
+                icon={<PageIcon />}
+                selected={selectedPage.title === title}
+                onClick={handleMenuClick}
+              />
+            ))}
+          </nav>
+
+          <div className="flex-1 min-w-0 w-full max-w-2xl">
+            <QueryClientProvider client={queryClient}>
+              <SettingWrapper
+                title={selectedPage.title}
+                description={selectedPage.description}
+                Content={selectedPage.Component}
+              />
+            </QueryClientProvider>
+          </div>
+        </div>
+      </main>
+    </div>
   );
 };

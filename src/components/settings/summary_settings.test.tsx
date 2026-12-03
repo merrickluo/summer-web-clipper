@@ -7,12 +7,13 @@ const render = () =>
   renderToStaticMarkup(<SummarySettings settings={{}} dispatch={jest.fn()} />);
 
 describe("SummarySettings", () => {
-  test("renders the provider dropdown as a daisyUI select", () => {
+  test("renders the provider dropdown with a static label and daisyUI select", () => {
     const html = render();
 
-    expect(html).toContain('<label class="select w-full">');
+    expect(html).toContain('for="summarizers"');
     expect(html).toContain("<select");
     expect(html).toContain('id="summarizers"');
+    expect(html).toContain("select w-full");
   });
 });
 

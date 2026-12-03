@@ -14,6 +14,7 @@ const SAVED_STATUS_MS = 2000;
 
 interface SettingWrapperProps {
   title: string;
+  description?: string;
   Content: React.FC<SettingsFormProps>;
 }
 
@@ -32,18 +33,34 @@ export const SaveStatus = ({ saving, saved, error }: SaveStatusProps) => {
         ? "Saved"
         : "";
 
+  const tone = error
+    ? "bg-error/10 text-error border-error/30"
+    : saved
+      ? "bg-success/10 text-success border-success/30"
+      : saving
+        ? "bg-base-200 text-muted border-base-300"
+        : "";
+
   return (
     <span
       role="status"
       aria-live="polite"
-      className="text-sm text-muted"
+      className={
+        text
+          ? `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border shrink-0 ${tone}`
+          : "text-xs text-muted"
+      }
     >
       {text}
     </span>
   );
 };
 
-const SettingWrapper = ({ title, Content }: SettingWrapperProps) => {
+const SettingWrapper = ({
+  title,
+  description,
+  Content,
+}: SettingWrapperProps) => {
   const queryClient = useQueryClient();
   const { isLoading, data } = useQuery<Settings>({
     queryKey: ["settings"],
@@ -101,13 +118,22 @@ const SettingWrapper = ({ title, Content }: SettingWrapperProps) => {
   }, [savedCount]);
 
   if (isLoading || !data) {
-    return <div>Loading Settings</div>;
+    return (
+      <div className="bg-base-100 border border-base-300 rounded-xl p-6 text-sm text-muted">
+        Loading Settings
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col my-2">
-      <div className="flex flex-row items-baseline justify-between pb-2 mb-2">
-        <h1 className="font-bold text-2xl">{title}</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+          {description && (
+            <p className="text-sm text-muted mt-1">{description}</p>
+          )}
+        </div>
         <SaveStatus saving={isPending} saved={showSaved} error={isError} />
       </div>
       <Content settings={data} dispatch={queue.enqueue} />

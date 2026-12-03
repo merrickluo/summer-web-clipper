@@ -1,5 +1,6 @@
 import { SyntheticEvent, useEffect, useMemo, useState } from "react";
 import { sendMessage } from "@lib/browser";
+import { FormField } from "@components/settings/settings_layout";
 import { ModelProviderId } from "@lib/models/catalog";
 import {
   CachedModelList,
@@ -96,28 +97,28 @@ export const ModelInput = ({
     }
   };
 
+  const inputId = `${provider}-model`;
+
   return (
-    <div className="mt-4">
-      <div className="flex gap-2 items-end">
-        <label className="floating-label flex-1">
-          <span>Model</span>
-          <input
-            type="text"
-            defaultValue={defaultValue}
-            onChange={handleChange}
-            className="input w-full"
-            list={listId}
-            autoComplete="off"
-          />
-          <datalist id={listId}>
-            {options.map((model) => (
-              <option key={model} value={model} />
-            ))}
-          </datalist>
-        </label>
+    <FormField label="Model" htmlFor={inputId}>
+      <div className="flex gap-2 items-center">
+        <input
+          id={inputId}
+          type="text"
+          defaultValue={defaultValue}
+          onChange={handleChange}
+          className="input flex-1 min-w-0"
+          list={listId}
+          autoComplete="off"
+        />
+        <datalist id={listId}>
+          {options.map((model) => (
+            <option key={model} value={model} />
+          ))}
+        </datalist>
         <button
           type="button"
-          className="btn btn-outline"
+          className="btn btn-outline shrink-0"
           onClick={handleRefresh}
           disabled={loading}
         >
@@ -125,15 +126,15 @@ export const ModelInput = ({
         </button>
       </div>
       {status && (
-        <p role="status" className="text-xs text-muted mt-1">
+        <p role="status" className="text-xs text-muted">
           {status}
         </p>
       )}
       {error && (
-        <p role="alert" className="text-xs text-error mt-1">
+        <p role="alert" className="text-xs text-error">
           {error}
         </p>
       )}
-    </div>
+    </FormField>
   );
 };

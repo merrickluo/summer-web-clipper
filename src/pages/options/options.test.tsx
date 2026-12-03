@@ -31,7 +31,17 @@ describe("Options", () => {
     expect(html).toContain('aria-selected="false"');
   });
 
-  test("aligns the header icon with the nav column", () => {
-    expect(render()).toContain('class="-ml-3"');
+  test("renders the options header without negative margin alignment hacks", () => {
+    const html = render();
+
+    expect(html).toContain("Options");
+    expect(html).not.toContain('class="-ml-3"');
+  });
+
+  test("renders a short description under the section heading", () => {
+    const html = render();
+
+    expect(html).toContain("General");
+    expect(html).toContain("Configure default clipping and summary behavior.");
   });
 });

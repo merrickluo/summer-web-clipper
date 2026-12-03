@@ -1,5 +1,8 @@
 import { SettingsFormProps } from "@src/components/types";
+import { FormField } from "@components/settings/settings_layout";
 import { ReactEventHandler } from "react";
+
+const TEMPLATE_VARIABLES = ["{{url}}", "{{title}}", "{{text}}", "{{summary}}"];
 
 const OrgModeSettings = ({ settings, dispatch }: SettingsFormProps) => {
   const { exporters: { orgmode = {} } = {} } = settings;
@@ -12,29 +15,32 @@ const OrgModeSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="fieldset mt-2">
-      <legend className="fieldset-legend text-muted">
-        Org Mode
-      </legend>
-
-      <label className="floating-label mt-4">
-        <span>Template</span>
-        <textarea
-          id="template"
-          rows={3}
-          onChange={handleSetTemplate}
-          className="textarea w-full"
-          placeholder="org-protocol://roam-ref?template=s&ref={url}&title={title}&body={summary}"
-          defaultValue={orgmode.template || ""}
-        ></textarea>
-      </label>
-      <p className="text-sm text-muted mt-2">
-        <span>Supported variables: </span>
-        <code className="font-mono">
-          {"{{url}} {{title}} {{text}} {{summary}}"}
-        </code>
-      </p>
-    </fieldset>
+    <FormField
+      label="Org Protocol Template"
+      htmlFor="template"
+      hint={
+        <span className="flex flex-wrap items-center gap-1.5 mt-1">
+          <span>Supported variables:</span>
+          {TEMPLATE_VARIABLES.map((token) => (
+            <code
+              key={token}
+              className="font-mono text-xs px-1.5 py-0.5 rounded bg-base-200 border border-base-300 text-base-content"
+            >
+              {token}
+            </code>
+          ))}
+        </span>
+      }
+    >
+      <textarea
+        id="template"
+        rows={3}
+        onChange={handleSetTemplate}
+        className="textarea w-full font-mono text-xs leading-relaxed"
+        placeholder="org-protocol://roam-ref?template=s&ref={{url}}&title={{title}}&body={{summary}}"
+        defaultValue={orgmode.template || ""}
+      />
+    </FormField>
   );
 };
 

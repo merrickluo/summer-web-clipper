@@ -1,4 +1,5 @@
 import { SettingsFormProps } from "@src/components/types";
+import { FormField } from "@components/settings/settings_layout";
 import {
   DEFAULT_GEMINI_BASEURL,
   DEFAULT_GEMINI_MODEL,
@@ -31,24 +32,37 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="fieldset mt-2">
-      <legend className="fieldset-legend text-muted">Gemini</legend>
-
-      <label className="floating-label mt-4">
-        <span>API Key</span>
-
+    <div className="flex flex-col gap-4">
+      <FormField
+        label="API Key"
+        htmlFor="gemini-apikey"
+        hint={
+          <>
+            Find your API key in{" "}
+            <a
+              className="link link-hover underline"
+              href="https://aistudio.google.com/app/apikey"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Google AI Studio
+            </a>
+            .
+          </>
+        }
+      >
         <input
           type="password"
-          id="apikey"
+          id="gemini-apikey"
           onChange={handleSetApikey}
-          className="block p-2.5 w-full text-sm text-gray-900 bg-gray-50 rounded-lg border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+          className="input w-full"
           defaultValue={gemini.apikey || ""}
-        ></input>
-      </label>
+        />
+      </FormField>
 
-      <label className="floating-label mt-4">
-        <span>Base URL</span>
+      <FormField label="Base URL" htmlFor="gemini-baseurl">
         <input
+          id="gemini-baseurl"
           type="text"
           placeholder={DEFAULT_GEMINI_BASEURL}
           defaultValue={baseurl}
@@ -67,7 +81,7 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
         <datalist id="gemini-baseurl-options">
           <option key={DEFAULT_GEMINI_BASEURL} value={DEFAULT_GEMINI_BASEURL} />
         </datalist>
-      </label>
+      </FormField>
 
       <ModelInput
         provider="gemini"
@@ -78,19 +92,7 @@ const GeminiSettings = ({ settings, dispatch }: SettingsFormProps) => {
         baseurl={baseurl}
         onChange={handleSetGeminiModel}
       />
-
-      <p className="text-sm text-gray-500 mt-2">
-        <span>Find your API Key in the</span>
-        <a
-          className="underline hover:text-blue-600 ml-1"
-          href="https://aistudio.google.com/app/apikey"
-          target="_blank"
-        >
-          Google AI Studio
-        </a>
-        <span>.</span>
-      </p>
-    </fieldset>
+    </div>
   );
 };
 

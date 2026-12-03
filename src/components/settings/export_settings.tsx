@@ -1,4 +1,5 @@
 import { SettingsFormProps } from "@components/types";
+import { FormField, SettingsCard } from "@components/settings/settings_layout";
 import { availableExporters, findExporter } from "@lib/exporters";
 import { SyntheticEvent, useCallback, useState } from "react";
 
@@ -11,33 +12,37 @@ const ExportSettings = ({ settings, dispatch }: SettingsFormProps) => {
         findExporter(event.currentTarget.value) || availableExporters[0];
       setSelected(exporter);
     },
-    [setSelected],
+    [],
   );
 
   return (
-    <div className="w-full">
-      <fieldset className="fieldset w-full">
-        <label className="select w-full">
-          <span className="label">Exporter</span>
+    <SettingsCard
+      title="Exporter"
+      description="Format and destination used when exporting a summary."
+    >
+      <div className="flex flex-col gap-5">
+        <FormField label="Target" htmlFor="exporters">
           <select
             id="exporters"
+            className="select w-full"
             onChange={handleSelectExporter}
             defaultValue={selected?.id}
           >
-            <option key="emtpy">Select exporter</option>
             {availableExporters.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
               </option>
             ))}
           </select>
-        </label>
-      </fieldset>
+        </FormField>
 
-      {selected && (
-        <selected.SettingsComp settings={settings} dispatch={dispatch} />
-      )}
-    </div>
+        {selected && (
+          <div className="pt-5 border-t border-base-300/70">
+            <selected.SettingsComp settings={settings} dispatch={dispatch} />
+          </div>
+        )}
+      </div>
+    </SettingsCard>
   );
 };
 

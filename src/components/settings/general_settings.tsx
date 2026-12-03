@@ -2,6 +2,7 @@ import { SyntheticEvent, useMemo } from "react";
 import ISO6391 from "iso-639-1";
 
 import { SettingsFormProps } from "@components/types";
+import { SettingRow, SettingsCard } from "@components/settings/settings_layout";
 import { platformShortcut } from "@lib/shortcut";
 import { topLanguages } from "@lib/languages";
 import { DEFAULT_TIMEOUT_SECONDS } from "@lib/settings";
@@ -21,63 +22,85 @@ const GeneralSettings = ({ settings, dispatch }: SettingsFormProps) => {
   };
 
   return (
-    <fieldset className="fieldset">
-      <label className="label cursor-pointer">
-        <input
-          type="checkbox"
-          className="toggle"
-          defaultChecked={!!general?.autoSummary}
-          onChange={handleChangeAutoSummary}
-        />
-        <span className="text-base">Auto Generate Summary on Open</span>
-      </label>
+    <div className="flex flex-col gap-5">
+      <SettingsCard title="Summarization">
+        <div className="divide-y divide-base-300/70">
+          <SettingRow
+            label="Auto Generate Summary on Open"
+            description="Start summarizing as soon as you open the clipper overlay."
+            htmlFor="auto-summary"
+          >
+            <input
+              id="auto-summary"
+              type="checkbox"
+              className="toggle toggle-primary"
+              defaultChecked={!!general?.autoSummary}
+              onChange={handleChangeAutoSummary}
+            />
+          </SettingRow>
 
-      <label className="floating-label mt-4">
-        <span>Summary Language</span>
-        <select
-          defaultValue={general?.language}
-          onChange={(event) =>
-            dispatch({
-              type: "general/setLanguage",
-              payload: event.currentTarget.value,
-            })
-          }
-          className="select select-bordered w-full"
+          <SettingRow
+            label="Summary Language"
+            description="Output language for generated summaries."
+            htmlFor="summary-language"
+          >
+            <select
+              id="summary-language"
+              defaultValue={general?.language}
+              onChange={(event) =>
+                dispatch({
+                  type: "general/setLanguage",
+                  payload: event.currentTarget.value,
+                })
+              }
+              className="select select-sm w-full sm:w-52"
+            >
+              <option value="">Follow article</option>
+              {topLanguages.map((code) => (
+                <option key={code} value={code}>
+                  {ISO6391.getNativeName(code)}
+                </option>
+              ))}
+            </select>
+          </SettingRow>
+
+          <SettingRow
+            label="Timeout"
+            description="Maximum wait time for AI provider requests."
+            htmlFor="request-timeout"
+          >
+            <div className="flex items-center gap-2">
+              <input
+                id="request-timeout"
+                type="text"
+                inputMode="numeric"
+                placeholder={String(DEFAULT_TIMEOUT_SECONDS)}
+                defaultValue={general?.timeout || DEFAULT_TIMEOUT_SECONDS}
+                onChange={(event) =>
+                  dispatch({
+                    type: "general/setTimeout",
+                    payload:
+                      Number(event.currentTarget.value) ||
+                      DEFAULT_TIMEOUT_SECONDS,
+                  })
+                }
+                className="input input-sm w-24 text-right font-mono"
+              />
+              <span className="text-xs text-muted">sec</span>
+            </div>
+          </SettingRow>
+        </div>
+      </SettingsCard>
+
+      <SettingsCard title="Shortcuts">
+        <SettingRow
+          label="Keyboard shortcut"
+          description="Toggle the Summer Web Clipper overlay on any page."
         >
-          <option value="">Follow article</option>
-          {topLanguages.map((code) => (
-            <option key={code} value={code}>
-              {ISO6391.getNativeName(code)}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="floating-label mt-4">
-        <span>Timeout (seconds)</span>
-        <input
-          type="text"
-          inputMode="numeric"
-          placeholder={String(DEFAULT_TIMEOUT_SECONDS)}
-          defaultValue={general?.timeout || DEFAULT_TIMEOUT_SECONDS}
-          onChange={(event) =>
-            dispatch({
-              type: "general/setTimeout",
-              payload:
-                Number(event.currentTarget.value) || DEFAULT_TIMEOUT_SECONDS,
-            })
-          }
-          className="input w-full"
-        />
-      </label>
-
-      <div className="flex items-center justify-between mt-4">
-        <span className="text-base">Keyboard shortcut</span>
-        <kbd className="text-sm font-mono border border-gray-300 rounded-md px-2 py-1 bg-gray-100">
-          {shortcut}
-        </kbd>
-      </div>
-    </fieldset>
+          <kbd className="kbd kbd-sm font-mono">{shortcut}</kbd>
+        </SettingRow>
+      </SettingsCard>
+    </div>
   );
 };
 

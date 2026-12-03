@@ -15,8 +15,8 @@ const MenuItem = ({ icon, title, selected, onClick }: MenuItemProps) => {
   }, [title, onClick]);
 
   const tone = selected
-    ? "bg-blue-200"
-    : "bg-transparent hover:bg-gray-100";
+    ? "bg-base-100 text-base-content font-semibold shadow-xs ring-1 ring-base-300"
+    : "text-base-content/70 font-medium hover:bg-base-200/80 hover:text-base-content";
 
   return (
     <button
@@ -24,12 +24,12 @@ const MenuItem = ({ icon, title, selected, onClick }: MenuItemProps) => {
       role="tab"
       aria-selected={!!selected}
       onClick={handleClick}
-      className={`w-full text-left p-2 my-2 rounded-lg border-0 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${tone}`}
+      className={`flex items-center gap-2.5 md:w-full text-left px-3 py-2 rounded-lg text-sm cursor-pointer select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${tone}`}
     >
-      <span className="flex flex-row justify-start items-center">
-        <span className="p-1 mr-4 text-2xl">{icon}</span>
-        <span className="font-bold">{title}</span>
+      <span className="text-lg shrink-0" aria-hidden="true">
+        {icon}
       </span>
+      <span className="truncate">{title}</span>
     </button>
   );
 };

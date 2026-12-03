@@ -6,11 +6,13 @@ const render = () =>
   renderToStaticMarkup(<ExportSettings settings={{}} dispatch={jest.fn()} />);
 
 describe("ExportSettings", () => {
-  test("renders the exporter dropdown as a daisyUI select", () => {
+  test("renders the exporter dropdown without a dummy placeholder option", () => {
     const html = render();
 
-    expect(html).toContain('<label class="select w-full">');
+    expect(html).toContain('for="exporters"');
     expect(html).toContain("<select");
     expect(html).toContain('id="exporters"');
+    expect(html).toContain("select w-full");
+    expect(html).not.toContain("Select exporter");
   });
 });

@@ -56,6 +56,16 @@ describe("GeminiSettings", () => {
 
     expect(html).toContain('value="https://gemini-proxy.test"');
   });
+
+  test("uses uniform daisyUI input styling for the API key", () => {
+    const html = renderToStaticMarkup(
+      <GeminiSettings settings={{}} dispatch={jest.fn()} />,
+    );
+
+    expect(html).toContain('id="gemini-apikey"');
+    expect(html).toContain('class="input w-full"');
+    expect(html).not.toContain("bg-gray-50");
+  });
 });
 
 describe("OpenAISettings", () => {
