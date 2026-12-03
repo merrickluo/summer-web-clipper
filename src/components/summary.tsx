@@ -27,7 +27,7 @@ const Summary = ({
   onOpenSettings?: () => void;
 }) => {
   const { error, data, isFetching, isFetched } = summary;
-  const metaLine = formatSummaryMeta(data?.meta ?? meta);
+  const metaLine = formatSummaryMeta(meta ?? data?.meta);
   const state = summaryState({
     valid,
     auto,

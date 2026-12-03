@@ -1,4 +1,8 @@
-import { createOptionsButton, toggleOrInjectContent } from "./browser";
+import {
+  createOptionsButton,
+  onLocalStorageChanged,
+  toggleOrInjectContent,
+} from "./browser";
 
 describe("toggleOrInjectContent", () => {
   const sendMessageMock = jest.fn();
@@ -135,5 +139,51 @@ describe("createOptionsButton", () => {
 
     expect(createMock).not.toHaveBeenCalled();
     expect(addListenerMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("onLocalStorageChanged", () => {
+  const addListener = jest.fn();
+  const removeListener = jest.fn();
+
+  beforeEach(() => {
+    addListener.mockReset();
+    removeListener.mockReset();
+    (globalThis as any).chrome = {
+      storage: {
+        onChanged: {
+          addListener,
+          removeListener,
+        },
+      },
+    };
+  });
+
+  afterEach(() => {
+    delete (globalThis as any).chrome;
+  });
+
+  test("invokes callback only for local storage changes and unsubscribes on cleanup", () => {
+    const callback = jest.fn();
+    const unsubscribe = onLocalStorageChanged(callback);
+
+    expect(addListener).toHaveBeenCalledTimes(1);
+    const listener = addListener.mock.calls[0][0];
+
+    listener({ selectedSummarizer: { newValue: "gemini" } }, "sync");
+    expect(callback).not.toHaveBeenCalled();
+
+    listener({ selectedSummarizer: { newValue: "gemini" } }, "local");
+    expect(callback).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
+    expect(removeListener).toHaveBeenCalledWith(listener);
+  });
+
+  test("returns a no-op cleanup when chrome.storage.onChanged is unavailable", () => {
+    delete (globalThis as any).chrome;
+
+    const unsubscribe = onLocalStorageChanged(jest.fn());
+    expect(() => unsubscribe()).not.toThrow();
   });
 });
