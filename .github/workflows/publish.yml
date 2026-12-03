@@ -27,8 +27,9 @@ jobs:
           ZIP_PATH="build/chrome/summer_web_clipper-${TAG#v}.zip"
           echo "ZIP_PATH=$ZIP_PATH" >> $GITHUB_ENV
 
-      - uses: wdzeng/chrome-extension@v1
+      - uses: wdzeng/chrome-extension@v2
         with:
+          publisher-id: ${{ secrets.CHROME_PUBLISHER_ID }}
           extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
           zip-path: ${{ env.ZIP_PATH }}
           client-id: ${{ secrets.CHROME_CLIENT_ID }}
