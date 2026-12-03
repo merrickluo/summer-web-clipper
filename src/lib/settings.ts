@@ -20,7 +20,8 @@ export type SettingsActionType =
   | "summarizers/gemini/setBaseurl"
   | "summarizers/gemini/setGeminiModel"
   | "summarizers/openai/update"
-  | "exporters/orgmode/setTemplate";
+  | "exporters/orgmode/setTemplate"
+  | "exporters/joplin/update";
 
 export interface SettingsAction {
   type: SettingsActionType;
@@ -138,6 +139,18 @@ export const updateSettings = async (
           ...settings.summarizers,
           openai: {
             ...settings.summarizers?.openai,
+            ...action.payload,
+          },
+        },
+      };
+      break;
+    case "exporters/joplin/update":
+      settings = {
+        ...settings,
+        exporters: {
+          ...settings.exporters,
+          joplin: {
+            ...settings.exporters?.joplin,
             ...action.payload,
           },
         },

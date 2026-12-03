@@ -1,5 +1,6 @@
+import JoplinSettings from "@components/settings/exporters/joplin";
 import OrgModeSettings from "@components/settings/exporters/orgmode";
-import { SiOrg } from "react-icons/si";
+import { SiJoplin, SiOrg } from "react-icons/si";
 
 export const availableExporters = [
   {
@@ -7,6 +8,12 @@ export const availableExporters = [
     name: "Org Mode",
     SettingsComp: OrgModeSettings,
     Icon: SiOrg,
+  },
+  {
+    id: "joplin",
+    name: "Joplin",
+    SettingsComp: JoplinSettings,
+    Icon: SiJoplin,
   },
 ];
 

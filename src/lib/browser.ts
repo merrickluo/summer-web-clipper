@@ -89,6 +89,18 @@ export const openNewTab = (url: string) => {
   chrome.tabs.create({ url });
 };
 
+export const requestHostPermissions = async (origins: string[]) => {
+  if (typeof chrome === "undefined" || !chrome.permissions?.request) {
+    return false;
+  }
+
+  try {
+    return await chrome.permissions.request({ origins });
+  } catch {
+    return false;
+  }
+};
+
 const isFirefox = () => {
   if (typeof browser === "undefined") {
     return false;

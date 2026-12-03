@@ -9,6 +9,7 @@ import { Doc } from "@lib/readbility";
 import { FetchModelsParams, refreshProviderModels } from "@lib/models/remote";
 import { DEFAULT_TIMEOUT_SECONDS, loadSettings } from "@lib/settings";
 import { summarizerMeta } from "@lib/summarizers/meta";
+import JoplinExporter from "@lib/exporters/joplin";
 import OrgModeExporter from "@lib/exporters/orgmode";
 import ClaudeSummarizer from "@lib/summarizers/claude";
 import GeminiSummarizer from "@lib/summarizers/gemini";
@@ -19,7 +20,7 @@ const availableSummarizers = [
   GeminiSummarizer,
   OpenAISummarizer,
 ];
-const availableExporters = [OrgModeExporter];
+const availableExporters = [OrgModeExporter, JoplinExporter];
 
 const doSummarize = async (doc: Doc) => {
   const settings = await loadSettings();

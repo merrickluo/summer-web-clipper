@@ -1,6 +1,7 @@
 import {
   createOptionsButton,
   onLocalStorageChanged,
+  requestHostPermissions,
   toggleOrInjectContent,
 } from "./browser";
 
@@ -185,5 +186,47 @@ describe("onLocalStorageChanged", () => {
 
     const unsubscribe = onLocalStorageChanged(jest.fn());
     expect(() => unsubscribe()).not.toThrow();
+  });
+});
+
+describe("requestHostPermissions", () => {
+  const requestMock = jest.fn();
+
+  beforeEach(() => {
+    requestMock.mockReset();
+    (globalThis as any).chrome = {
+      permissions: { request: requestMock },
+    };
+  });
+
+  afterEach(() => {
+    delete (globalThis as any).chrome;
+  });
+
+  test("asks for the given origins", async () => {
+    requestMock.mockResolvedValue(true);
+
+    await expect(
+      requestHostPermissions(["http://127.0.0.1/*", "http://localhost/*"]),
+    ).resolves.toBe(true);
+    expect(requestMock).toHaveBeenCalledWith({
+      origins: ["http://127.0.0.1/*", "http://localhost/*"],
+    });
+  });
+
+  test("reports a denied request", async () => {
+    requestMock.mockResolvedValue(false);
+
+    await expect(requestHostPermissions(["http://localhost/*"])).resolves.toBe(
+      false,
+    );
+  });
+
+  test("cannot request permissions when the API is missing", async () => {
+    delete (globalThis as any).chrome;
+
+    await expect(requestHostPermissions(["http://localhost/*"])).resolves.toBe(
+      false,
+    );
   });
 });
