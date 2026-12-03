@@ -35,6 +35,7 @@ const doSummarize = async (doc: Doc) => {
   const summary = await summarizer.summarize(doc, {
     ...providerSettings,
     language: settings.general?.language ?? providerSettings.language,
+    systemPrompt: settings.general?.systemPrompt,
     timeoutMs:
       (settings.general?.timeout ?? DEFAULT_TIMEOUT_SECONDS) * 1000,
   });

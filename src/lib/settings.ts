@@ -13,6 +13,7 @@ export type SettingsActionType =
   | "general/setAutoSummary"
   | "general/setLanguage"
   | "general/setTimeout"
+  | "general/setSystemPrompt"
   | "summarizers/select"
   | "summarizers/claude/setApikey"
   | "summarizers/claude/setClaudeModel"
@@ -56,6 +57,15 @@ export const updateSettings = async (
         general: {
           ...settings.general,
           timeout: action.payload as number,
+        },
+      };
+      break;
+    case "general/setSystemPrompt":
+      settings = {
+        ...settings,
+        general: {
+          ...settings.general,
+          systemPrompt: action.payload as string,
         },
       };
       break;

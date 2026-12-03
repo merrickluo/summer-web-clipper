@@ -19,7 +19,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
     [
       {
         role: "system",
-        content: systemPrompt(language),
+        content: systemPrompt(language, options.systemPrompt),
       },
       {
         role: "user",
