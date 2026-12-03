@@ -17,7 +17,7 @@ export const SettingsCard = ({
     {(title || description || action) && (
       <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-base-300/70">
         <div className="min-w-0">
-          {title && <h2 className="text-sm font-semibold">{title}</h2>}
+          {title && <h3 className="text-sm font-semibold">{title}</h3>}
           {description && (
             <p className="text-xs text-muted mt-0.5">{description}</p>
           )}
