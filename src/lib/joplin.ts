@@ -15,6 +15,11 @@ export interface JoplinSettings {
   template?: string;
 }
 
+export interface NoteSettings {
+  notebookId: string;
+  template?: string;
+}
+
 export interface JoplinNote {
   title: string;
   body: string;
@@ -57,9 +62,9 @@ export const renderTemplate = (template: string, data: ClipData) => {
 
 export const buildNote = (
   { doc, summary }: { doc: Doc; summary?: string },
-  settings: JoplinSettings,
+  settings: NoteSettings,
 ): JoplinNote => {
-  const title = doc.title?.trim() || "Untitled note";
+  const title = doc.title.trim() || "Untitled note";
 
   return {
     title,
@@ -70,7 +75,7 @@ export const buildNote = (
       text: doc.textContent,
     }),
     source_url: doc.url,
-    parent_id: settings.notebookId ?? "",
+    parent_id: settings.notebookId,
     source_application: "Summer Web Clipper",
   };
 };

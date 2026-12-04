@@ -46,21 +46,20 @@ const doSummarize = async (doc: Doc) => {
 interface ExportPayload {
   exporterId: string;
   doc: Doc;
-  summary: string;
+  summary?: string;
 }
 
-const doExport = async (payload: ExportPayload) => {
+const doExport = async ({ exporterId, doc, summary }: ExportPayload) => {
   const settings = await loadSettings();
-  const { exporterId, doc, summary } = payload;
 
   const exporter = availableExporters.find(({ id }) => id === exporterId);
   if (!exporter) {
     throw new Error("no matching exporter found");
   }
 
-  return await exporter.export(
-    { doc: doc, summary: summary },
-    settings?.exporters?.[exporterId]
+  return exporter.export(
+    { doc, summary },
+    settings.exporters?.[exporterId] ?? {},
   );
 };
 
@@ -88,11 +87,7 @@ const handleMessageAsync = async (
 
         break;
       case "export":
-        payload = await doExport({
-          exporterId: msg.payload.exporterId,
-          doc: msg.payload.doc,
-          summary: msg.payload.summary,
-        });
+        payload = await doExport(msg.payload);
         break;
       case "open_options":
         await chrome.runtime.openOptionsPage();

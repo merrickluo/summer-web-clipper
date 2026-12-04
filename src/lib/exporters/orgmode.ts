@@ -7,8 +7,15 @@ interface Clip {
   summary?: string;
 }
 
-const exportToOrgProtocol = ({ doc, summary }: Clip, options: any) => {
-  if (!options || !options.template) {
+interface OrgModeSettings {
+  template?: string;
+}
+
+const exportToOrgProtocol = (
+  { doc, summary }: Clip,
+  options: OrgModeSettings,
+) => {
+  if (!options.template) {
     throw new Error("missing org mode export template");
   }
 
