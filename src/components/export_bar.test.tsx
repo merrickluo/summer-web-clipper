@@ -56,4 +56,19 @@ describe("ExportBar", () => {
     expect(html).toContain("text-gray-500");
     expect(html).not.toContain("text-gray-300");
   });
+
+  test("shows a configure prompt when no exporters are enabled", () => {
+    const html = render({ exporters: [], onOpenSettings: () => {} });
+
+    expect(html).toContain("No exporters enabled.");
+    expect(html).toContain("Configure");
+    expect(html).not.toContain("Save clip to...");
+  });
+
+  test("renders an empty placeholder while loading settings", () => {
+    const html = render({ exporters: [], loading: true });
+
+    expect(html).not.toContain("No exporters enabled.");
+    expect(html).not.toContain("Save clip to...");
+  });
 });

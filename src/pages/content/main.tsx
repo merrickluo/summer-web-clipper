@@ -82,6 +82,12 @@ const Main = () => {
     );
   };
 
+  const enabledExporters = settings
+    ? availableExporters.filter(({ id }) =>
+        settings.enabledExporters.includes(id),
+      )
+    : [];
+
   return (
     <div className="flex flex-col flex-1 min-h-0 p-3">
       <div className="flex shrink-0 justify-between items-start gap-2">
@@ -135,8 +141,12 @@ const Main = () => {
       </PanelBody>
       <PanelFooter className="pt-3">
         <ExportBar
-          exporters={availableExporters}
+          exporters={enabledExporters}
+          loading={!settings}
           onExport={handleExport}
+          onOpenSettings={() => {
+            void sendMessage({ action: "open_options" });
+          }}
           pendingExporterId={
             mutation.isPending ? mutation.variables?.exporterId : undefined
           }

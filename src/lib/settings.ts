@@ -21,6 +21,7 @@ export type SettingsActionType =
   | "summarizers/gemini/setBaseurl"
   | "summarizers/gemini/setGeminiModel"
   | "summarizers/openai/update"
+  | "exporters/setEnabled"
   | "exporters/orgmode/setTemplate"
   | "exporters/joplin/update"
   | "exporters/obsidian/update";
@@ -155,6 +156,23 @@ export const updateSettings = async (
         },
       };
       break;
+    case "exporters/setEnabled": {
+      const { id, enabled } = action.payload as {
+        id: string;
+        enabled: boolean;
+      };
+      settings = {
+        ...settings,
+        exporters: {
+          ...settings.exporters,
+          [id]: {
+            ...settings.exporters?.[id],
+            enabled,
+          },
+        },
+      };
+      break;
+    }
     case "exporters/joplin/update":
       settings = {
         ...settings,
@@ -204,6 +222,7 @@ export const loadSettings = async (): Promise<Settings> => {
 export interface PublicSettings {
   selectedSummarizer?: string;
   selectedModel?: string;
+  enabledExporters: string[];
   general: {
     autoSummary?: boolean;
   };
@@ -215,15 +234,48 @@ const publicString = (value: unknown) =>
 const publicBoolean = (value: unknown) =>
   typeof value === "boolean" ? value : undefined;
 
+const hasLegacyExporterConfig = (
+  id: string,
+  config: Record<string, unknown>,
+): boolean => {
+  switch (id) {
+    case "orgmode":
+      return typeof config.template === "string" && config.template.trim() !== "";
+    case "joplin":
+      return typeof config.token === "string" && config.token.trim() !== "";
+    case "obsidian":
+      return Object.keys(config).some((key) => key !== "enabled");
+    default:
+      return false;
+  }
+};
+
+export const isExporterEnabled = (id: string, settings: Settings): boolean => {
+  const config = settings.exporters?.[id];
+  if (!config || typeof config !== "object") {
+    return false;
+  }
+
+  if (typeof config.enabled === "boolean") {
+    return config.enabled;
+  }
+
+  return hasLegacyExporterConfig(id, config as Record<string, unknown>);
+};
+
 export const publicSettings = (settings: Settings): PublicSettings => {
   const selectedSummarizer = publicString(settings.selectedSummarizer);
   const selectedModel = selectedSummarizer
     ? publicString(settings.summarizers?.[selectedSummarizer]?.model)
     : undefined;
+  const enabledExporters = Object.keys(settings.exporters ?? {}).filter((id) =>
+    isExporterEnabled(id, settings),
+  );
 
   return {
     selectedSummarizer,
     ...(selectedModel !== undefined ? { selectedModel } : {}),
+    enabledExporters,
     general: {
       autoSummary: publicBoolean(settings.general?.autoSummary),
     },
