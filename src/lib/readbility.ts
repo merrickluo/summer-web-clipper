@@ -78,13 +78,17 @@ export const normalizeDoc = (
 });
 
 // this needs to be run in content script
-export const parseDocument = async (isYoutube: boolean): Promise<Doc> => {
+export const parseDocument = async (
+  isYoutube: boolean,
+  url: string,
+  doc: Document = document,
+): Promise<Doc> => {
   if (isYoutube) {
-    return getYoutubeTranscript();
+    return getYoutubeTranscript(url, doc.title);
   }
 
-  const readable = isProbablyReaderable(document);
-  const cloneDoc = document.cloneNode(true) as Document;
+  const readable = isProbablyReaderable(doc);
+  const cloneDoc = doc.cloneNode(true) as Document;
   const swcRoot = cloneDoc.getElementById("swc-root");
   swcRoot?.remove();
   const parsedDoc = new Readability(cloneDoc).parse();
@@ -98,15 +102,14 @@ export const parseDocument = async (isYoutube: boolean): Promise<Doc> => {
   )) as unknown as chrome.i18n.LanguageDetectionResult;
   const language = resolveLanguage(
     langInfo.languages,
-    document.documentElement.lang,
+    doc.documentElement.lang,
   );
 
-  return normalizeDoc(parsedDoc, window.location.href, readable, language);
+  return normalizeDoc(parsedDoc, url, readable, language);
 };
 
-const getYoutubeTranscript = async (): Promise<Doc> =>
-  youtubeDoc(
-    await fetchYoutubeTranscript(window.location.href),
-    window.location.href,
-    document.title,
-  );
+const getYoutubeTranscript = async (
+  url: string,
+  fallbackTitle: string,
+): Promise<Doc> =>
+  youtubeDoc(await fetchYoutubeTranscript(url), url, fallbackTitle);

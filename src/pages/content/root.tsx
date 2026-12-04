@@ -18,6 +18,12 @@ import type { Doc } from "@lib/readbility";
 import { createDocumentRefresher } from "@lib/overlay-refresh";
 import { watchUrlChanges } from "@lib/url-watcher";
 import Main from "./main";
+import {
+  currentUrl,
+  currentViewport,
+  onEscapeKey,
+  onToggleOverlay,
+} from "./window";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,11 +32,6 @@ const queryClient = new QueryClient({
       refetchOnMount: false,
     },
   },
-});
-
-const currentViewport = () => ({
-  width: window.innerWidth,
-  height: window.innerHeight,
 });
 
 const Root = () => {
@@ -45,24 +46,19 @@ const Root = () => {
       createDocumentRefresher(
         queryClient,
         () => queryClient.getQueryData<Doc>(["doc"])?.url,
-        () => window.location.href,
+        currentUrl,
       ),
     [],
   );
 
   useEffect(() => {
-    const toggleOverlay = () => setHidden((current) => !current);
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setHidden(true);
-      }
-    };
-
-    window.addEventListener("swc:toggle-overlay", toggleOverlay);
-    window.addEventListener("keydown", closeOnEscape);
+    const unsubscribeToggle = onToggleOverlay(() =>
+      setHidden((current) => !current),
+    );
+    const unsubscribeEscape = onEscapeKey(() => setHidden(true));
     return () => {
-      window.removeEventListener("swc:toggle-overlay", toggleOverlay);
-      window.removeEventListener("keydown", closeOnEscape);
+      unsubscribeToggle();
+      unsubscribeEscape();
     };
   }, []);
 
@@ -92,7 +88,7 @@ const Root = () => {
     }
 
     return watchUrlChanges({
-      readUrl: () => window.location.href,
+      readUrl: currentUrl,
       onUrlChange: () => {
         void refreshDocument();
       },
@@ -121,7 +117,7 @@ const Root = () => {
     }
 
     let first = true;
-    let debounce: number | undefined;
+    let debounce: ReturnType<typeof setTimeout> | undefined;
     let pending: OverlaySize | null = null;
 
     const observer = new ResizeObserver(([entry]) => {
@@ -149,8 +145,8 @@ const Root = () => {
       }
 
       pending = next;
-      window.clearTimeout(debounce);
-      debounce = window.setTimeout(() => {
+      clearTimeout(debounce);
+      debounce = setTimeout(() => {
         pending = null;
         void storeOverlaySize(next);
       }, 300);
@@ -159,7 +155,7 @@ const Root = () => {
     observer.observe(element);
     return () => {
       observer.disconnect();
-      window.clearTimeout(debounce);
+      clearTimeout(debounce);
       if (pending) {
         void storeOverlaySize(pending);
       }
@@ -230,6 +226,7 @@ const Root = () => {
       <Overlay
         ref={overlayRef}
         size={size}
+        getViewport={currentViewport}
         onSizeChange={handleSizeChange}
         onSizeCommit={persistOverlaySize}
       >

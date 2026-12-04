@@ -14,6 +14,7 @@ import { SettingsProvider, useSettings } from "./settings_provider";
 import GeneralSettings from "@components/settings/general_settings";
 import ExportSettings from "@components/settings/export_settings";
 import SummarySettings from "@components/settings/summary_settings";
+import { onScrollOrResize, viewportMetrics } from "./window";
 
 const defaultQueryClient = new QueryClient({
   defaultOptions: {
@@ -66,7 +67,8 @@ const useSectionInView = (enabled: boolean) => {
     const sectionIds = settingSections.map(({ id }) => id);
 
     const update = () => {
-      const line = window.innerHeight * 0.25;
+      const { height, scrollY } = viewportMetrics();
+      const line = height * 0.25;
       let current = sectionIds[0];
 
       for (const id of sectionIds) {
@@ -77,8 +79,7 @@ const useSectionInView = (enabled: boolean) => {
       }
 
       const atBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 2;
+        height + scrollY >= document.documentElement.scrollHeight - 2;
       if (atBottom) {
         current = sectionIds[sectionIds.length - 1];
       }
@@ -87,12 +88,7 @@ const useSectionInView = (enabled: boolean) => {
     };
 
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    return onScrollOrResize(update);
   }, [enabled]);
 
   return [active, setActive] as const;

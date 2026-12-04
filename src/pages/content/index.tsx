@@ -4,17 +4,17 @@ import { createRoot } from "react-dom/client";
 import contentCss from "./style.css?inline";
 import Root from "./root";
 import { mountShadowRoot } from "./shadow_root";
+import { claimContentInjection, dispatchToggleOverlay } from "./window";
 
 const init = () => {
-  if (window.contentInjected) {
+  if (!claimContentInjection()) {
     return;
   }
-  window.contentInjected = true;
 
   addMessageListener((msg: ContentMessage, _, respond) => {
     switch (msg.action) {
       case "toggle_overlay":
-        window.dispatchEvent(new CustomEvent("swc:toggle-overlay"));
+        dispatchToggleOverlay();
         respond({ type: "success" });
         return true;
     }

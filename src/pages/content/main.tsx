@@ -13,13 +13,15 @@ import ExportBar, { type ExportStatus } from "@components/export_bar";
 import IconButton from "@components/icon_button";
 import { PanelBody, PanelFooter } from "@components/panel";
 import { summarizerMeta, type SummaryResult } from "@lib/summarizers/meta";
+import { currentUrl } from "./window";
 
 const RE_YOUTUBE =
   /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
 
 const fetchDoc = async (): Promise<Doc> => {
-  const isYoutube = RE_YOUTUBE.test(window.location.href);
-  return parseDocument(isYoutube);
+  const url = currentUrl();
+  const isYoutube = RE_YOUTUBE.test(url);
+  return parseDocument(isYoutube, url);
 };
 
 const fetchSummary = async (doc: Doc | undefined): Promise<SummaryResult> => {
