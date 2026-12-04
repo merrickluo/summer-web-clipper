@@ -202,17 +202,17 @@ const publicString = (value: unknown) =>
 const publicBoolean = (value: unknown) =>
   typeof value === "boolean" ? value : undefined;
 
-export const publicSettings = (settings?: Settings | null): PublicSettings => {
-  const selectedSummarizer = publicString(settings?.selectedSummarizer);
+export const publicSettings = (settings: Settings): PublicSettings => {
+  const selectedSummarizer = publicString(settings.selectedSummarizer);
   const selectedModel = selectedSummarizer
-    ? publicString(settings?.summarizers?.[selectedSummarizer]?.model)
+    ? publicString(settings.summarizers?.[selectedSummarizer]?.model)
     : undefined;
 
   return {
     selectedSummarizer,
     ...(selectedModel !== undefined ? { selectedModel } : {}),
     general: {
-      autoSummary: publicBoolean(settings?.general?.autoSummary),
+      autoSummary: publicBoolean(settings.general?.autoSummary),
     },
   };
 };

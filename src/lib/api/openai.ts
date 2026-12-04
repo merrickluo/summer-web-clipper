@@ -17,7 +17,7 @@ const hash = async (body: string): Promise<string> => {
 const post = async (
   url: string,
   apikey: string,
-  payload: any = {},
+  payload: Record<string, unknown>,
   timeoutMs: number,
 ): Promise<Response> => {
   const body = JSON.stringify(payload);

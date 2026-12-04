@@ -19,8 +19,7 @@ describe("normalizeLanguage", () => {
 
   test("returns an empty string for empty input", () => {
     expect(normalizeLanguage("")).toBe("");
-    expect(normalizeLanguage(null)).toBe("");
-    expect(normalizeLanguage(undefined)).toBe("");
+    expect(normalizeLanguage("   ")).toBe("");
   });
 
   test("returns an empty string for an undetermined tag", () => {

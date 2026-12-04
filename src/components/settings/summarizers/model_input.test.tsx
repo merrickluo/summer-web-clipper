@@ -27,6 +27,7 @@ describe("ModelInput", () => {
         listId="claude-models"
         defaultValue="claude-haiku-5-5"
         builtinModels={["claude-haiku-5-5", "claude-sonnet-5-5"]}
+        apikey=""
         onChange={jest.fn()}
       />,
     );

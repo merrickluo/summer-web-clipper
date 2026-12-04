@@ -3,8 +3,8 @@ export interface DetectedLanguage {
   percentage?: number;
 }
 
-export const normalizeLanguage = (tag: string | null | undefined): string => {
-  const base = (tag ?? "").trim().toLowerCase().split(/[-_]/)[0];
+export const normalizeLanguage = (tag: string): string => {
+  const base = tag.trim().toLowerCase().split(/[-_]/)[0];
   return base === "und" ? "" : base;
 };
 

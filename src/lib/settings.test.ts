@@ -82,10 +82,6 @@ describe("publicSettings", () => {
       selectedSummarizer: "gemini",
       general: { autoSummary: undefined },
     });
-    expect(publicSettings(undefined as unknown as Settings)).toEqual({
-      selectedSummarizer: undefined,
-      general: { autoSummary: undefined },
-    });
   });
 });
 
