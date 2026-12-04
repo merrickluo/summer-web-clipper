@@ -6,6 +6,11 @@ import { SettingRow, SettingsCard } from "@components/settings/settings_layout";
 import { platformShortcut } from "@lib/shortcut";
 import { topLanguages } from "@lib/languages";
 import { DEFAULT_TIMEOUT_SECONDS } from "@lib/settings";
+import {
+  parseSummaryWordLimit,
+  resolveSummaryWordLimit,
+  SUMMARY_WORD_LIMIT,
+} from "@lib/summarizers/utils";
 
 const GeneralSettings = ({ settings, dispatch }: SettingsFormProps) => {
   const { general } = settings;
@@ -86,7 +91,31 @@ const GeneralSettings = ({ settings, dispatch }: SettingsFormProps) => {
                 }
                 className="input input-sm w-24 text-right font-mono"
               />
-              <span className="text-xs text-muted">sec</span>
+              <span className="text-xs text-muted w-10">sec</span>
+            </div>
+          </SettingRow>
+
+          <SettingRow
+            label="Input Word Limit"
+            description="Maximum words sent to the AI provider. Set to 0 for no limit."
+            htmlFor="summary-word-limit"
+          >
+            <div className="flex items-center gap-2">
+              <input
+                id="summary-word-limit"
+                type="text"
+                inputMode="numeric"
+                placeholder={String(SUMMARY_WORD_LIMIT)}
+                defaultValue={resolveSummaryWordLimit(general?.wordLimit)}
+                onChange={(event) =>
+                  dispatch({
+                    type: "general/setWordLimit",
+                    payload: parseSummaryWordLimit(event.currentTarget.value),
+                  })
+                }
+                className="input input-sm w-24 text-right font-mono"
+              />
+              <span className="text-xs text-muted w-10">words</span>
             </div>
           </SettingRow>
         </div>

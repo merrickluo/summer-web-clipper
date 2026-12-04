@@ -18,6 +18,7 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
   const language = options.language || doc.language;
   const docXml = `<document>${doc.title}\n${sanitizeContent(
     doc.textContent,
+    options.wordLimit,
   )}</document>`;
   const response = await fetchWithTimeout(
     "https://api.anthropic.com/v1/messages",

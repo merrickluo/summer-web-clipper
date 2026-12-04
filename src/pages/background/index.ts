@@ -11,6 +11,7 @@ import { FetchModelsParams, refreshProviderModels } from "@lib/models/remote";
 import { isObsidianUri } from "@lib/obsidian";
 import { DEFAULT_TIMEOUT_SECONDS, loadSettings } from "@lib/settings";
 import { findSummarizer } from "@lib/summarizers";
+import { resolveSummaryWordLimit } from "@lib/summarizers/utils";
 import JoplinExporter from "@lib/exporters/joplin";
 import ObsidianExporter from "@lib/exporters/obsidian";
 import OrgModeExporter from "@lib/exporters/orgmode";
@@ -30,6 +31,7 @@ const doSummarize = async (doc: Doc) => {
     ...providerSettings,
     language: settings.general?.language ?? providerSettings.language,
     systemPrompt: settings.general?.systemPrompt,
+    wordLimit: resolveSummaryWordLimit(settings.general?.wordLimit),
     timeoutMs:
       (settings.general?.timeout ?? DEFAULT_TIMEOUT_SECONDS) * 1000,
   });

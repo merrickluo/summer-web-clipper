@@ -170,6 +170,30 @@ describe("updateSettings", () => {
       systemPrompt: "Answer in {{language}}",
     });
   });
+
+  test("stores the input word limit under general including 0 for unlimited", async () => {
+    const set = jest.fn().mockResolvedValue(undefined);
+    (globalThis as any).chrome = { storage: { local: { set } } };
+
+    const custom = await updateSettings(
+      { general: { autoSummary: true } },
+      { type: "general/setWordLimit", payload: 5000 },
+    );
+    expect(custom.general).toEqual({ autoSummary: true, wordLimit: 5000 });
+
+    const unlimited = await updateSettings(custom, {
+      type: "general/setWordLimit",
+      payload: 0,
+    });
+    expect(unlimited.general).toEqual({ autoSummary: true, wordLimit: 0 });
+
+    const fallback = await updateSettings(unlimited, {
+      type: "general/setWordLimit",
+      payload: -5,
+    });
+    expect(fallback.general).toEqual({ autoSummary: true, wordLimit: 20000 });
+    expect(set).toHaveBeenLastCalledWith(fallback);
+  });
 });
 
 describe("loadPublicSettings", () => {

@@ -1,4 +1,5 @@
 import { localStorageGet, localStorageSet } from "./browser";
+import { resolveSummaryWordLimit } from "./summarizers/utils";
 
 export const DEFAULT_TIMEOUT_SECONDS = 30;
 
@@ -13,6 +14,7 @@ export type SettingsActionType =
   | "general/setAutoSummary"
   | "general/setLanguage"
   | "general/setTimeout"
+  | "general/setWordLimit"
   | "general/setSystemPrompt"
   | "summarizers/select"
   | "summarizers/claude/setApikey"
@@ -60,6 +62,15 @@ export const updateSettings = async (
         general: {
           ...settings.general,
           timeout: action.payload as number,
+        },
+      };
+      break;
+    case "general/setWordLimit":
+      settings = {
+        ...settings,
+        general: {
+          ...settings.general,
+          wordLimit: resolveSummaryWordLimit(action.payload),
         },
       };
       break;

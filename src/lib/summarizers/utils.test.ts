@@ -1,5 +1,6 @@
 import {
   DEFAULT_SYSTEM_PROMPT_TEMPLATE,
+  parseSummaryWordLimit,
   resolveSummaryWordLimit,
   sanitizeContent,
   SUMMARY_WORD_LIMIT,
@@ -59,6 +60,16 @@ describe("sanitize string", () => {
     expect(sanitizeContent(words(20005), Number.NaN).split(" ")).toHaveLength(
       SUMMARY_WORD_LIMIT,
     );
+  });
+
+  test("parses user-entered word limits safely", () => {
+    expect(parseSummaryWordLimit("")).toBe(SUMMARY_WORD_LIMIT);
+    expect(parseSummaryWordLimit("   ")).toBe(SUMMARY_WORD_LIMIT);
+    expect(parseSummaryWordLimit("0")).toBe(0);
+    expect(parseSummaryWordLimit("5000")).toBe(5000);
+    expect(parseSummaryWordLimit(" 1234.9 ")).toBe(1234);
+    expect(parseSummaryWordLimit("-10")).toBe(SUMMARY_WORD_LIMIT);
+    expect(parseSummaryWordLimit("abc")).toBe(SUMMARY_WORD_LIMIT);
   });
 });
 

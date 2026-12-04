@@ -28,6 +28,15 @@ export const resolveSummaryWordLimit = (limit?: unknown): number => {
   return Math.floor(limit);
 };
 
+export const parseSummaryWordLimit = (raw: string): number => {
+  const trimmed = raw.trim();
+  if (trimmed === "") {
+    return SUMMARY_WORD_LIMIT;
+  }
+
+  return resolveSummaryWordLimit(Number(trimmed));
+};
+
 export const sanitizeContent = (
   content: string,
   limit = SUMMARY_WORD_LIMIT,

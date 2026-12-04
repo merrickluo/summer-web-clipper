@@ -94,6 +94,29 @@ describe("Claude summarizer", () => {
     expect(content).not.toContain("w20000");
   });
 
+  test("honors a configured word limit and allows 0 for no limit", async () => {
+    fetchMock.mockResolvedValueOnce(completion("a summary"));
+    await ClaudeSummarizer.summarize(
+      { ...doc, textContent: words(20) },
+      { ...settings, wordLimit: 5 },
+    );
+
+    const limited: string = JSON.parse(fetchMock.mock.calls[0][1].body)
+      .messages[0].content;
+    expect(limited).toContain("w4");
+    expect(limited).not.toContain("w5");
+
+    fetchMock.mockResolvedValueOnce(completion("a summary"));
+    await ClaudeSummarizer.summarize(
+      { ...doc, textContent: words(20010) },
+      { ...settings, wordLimit: 0 },
+    );
+
+    const unlimited: string = JSON.parse(fetchMock.mock.calls[1][1].body)
+      .messages[0].content;
+    expect(unlimited).toContain("w20009");
+  });
+
   test("rejects with a clear error when the api key is missing", async () => {
     await expect(
       ClaudeSummarizer.summarize(doc, { timeoutMs: 30_000 }),

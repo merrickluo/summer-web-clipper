@@ -23,7 +23,10 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
       },
       {
         role: "user",
-        content: sanitizeContent(`${doc.title}\n${doc.textContent}`),
+        content: sanitizeContent(
+          `${doc.title}\n${doc.textContent}`,
+          options.wordLimit,
+        ),
       },
     ],
     options.timeoutMs,

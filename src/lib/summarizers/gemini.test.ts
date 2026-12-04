@@ -68,4 +68,24 @@ describe("Gemini summarizer", () => {
     expect(content.split(" ")).toHaveLength(20000);
     expect(content.startsWith("Title w0 ")).toBe(true);
   });
+
+  test("honors a configured word limit and allows 0 for no limit", async () => {
+    await GeminiSummarizer.summarize(
+      { ...doc, title: "Title", textContent: words(20) },
+      { ...settings, wordLimit: 5 },
+    );
+
+    const limited: string =
+      mockGenerateContent.mock.calls[0][0].contents[0].parts[0].text;
+    expect(limited).toBe("Title w0 w1 w2 w3");
+
+    await GeminiSummarizer.summarize(
+      { ...doc, title: "Title", textContent: words(20010) },
+      { ...settings, wordLimit: 0 },
+    );
+
+    const unlimited: string =
+      mockGenerateContent.mock.calls[1][0].contents[0].parts[0].text;
+    expect(unlimited.split(" ")).toHaveLength(20011);
+  });
 });
