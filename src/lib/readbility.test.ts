@@ -105,14 +105,14 @@ describe("youtubeDoc", () => {
     });
   });
 
-  test("falls back to the tab title and en without metadata", () => {
+  test("falls back to the tab title and keeps the transcript language", () => {
     const doc = youtubeDoc(
-      { transcript: [{ text: "hi" }], metadata: { title: "", language: "" } },
+      { transcript: [{ text: "hi" }], metadata: { title: "", language: "ja" } },
       URL,
       "tab title",
     );
 
     expect(doc.title).toBe("tab title");
-    expect(doc.language).toBe("en");
+    expect(doc.language).toBe("ja");
   });
 });

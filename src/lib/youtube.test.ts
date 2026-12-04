@@ -109,6 +109,15 @@ describe("parseYoutubePage", () => {
     expect(parseYoutubePage(html).language).toBe("de");
   });
 
+  test("takes the base of a regional caption track", () => {
+    const html = page({
+      audioTracks: [],
+      tracks: [{ languageCode: "pt-BR" }],
+    });
+
+    expect(parseYoutubePage(html).language).toBe("pt");
+  });
+
   test("falls back to en when the video has no caption tracks", () => {
     const html = page({ audioTracks: [], tracks: [] });
 

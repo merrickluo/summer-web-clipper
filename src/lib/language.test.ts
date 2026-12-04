@@ -1,61 +1,38 @@
-import { normalizeLanguage, pickLanguage } from "./language";
+import { baseTag, resolveLanguage } from "./language";
 
-describe("normalizeLanguage", () => {
+describe("baseTag", () => {
   test("takes the base language before a region subtag", () => {
-    expect(normalizeLanguage("en-US")).toBe("en");
+    expect(baseTag("en-US")).toBe("en");
+    expect(baseTag("pt_BR")).toBe("pt");
   });
 
-  test("lowercases the tag", () => {
-    expect(normalizeLanguage("FR")).toBe("fr");
-  });
-
-  test("takes the base before an underscore subtag", () => {
-    expect(normalizeLanguage("pt_BR")).toBe("pt");
-  });
-
-  test("trims surrounding whitespace", () => {
-    expect(normalizeLanguage("  de-AT  ")).toBe("de");
-  });
-
-  test("returns an empty string for empty input", () => {
-    expect(normalizeLanguage("")).toBe("");
-    expect(normalizeLanguage("   ")).toBe("");
-  });
-
-  test("returns an empty string for an undetermined tag", () => {
-    expect(normalizeLanguage("und")).toBe("");
-    expect(normalizeLanguage("UND")).toBe("");
+  test("lowercases and trims", () => {
+    expect(baseTag("  de-AT  ")).toBe("de");
+    expect(baseTag("FR")).toBe("fr");
   });
 });
 
-describe("pickLanguage", () => {
-  test("returns the only detected language", () => {
-    expect(pickLanguage([{ language: "ja", percentage: 100 }], "en")).toBe("ja");
-  });
-
-  test("returns the fallback for an empty list", () => {
-    expect(pickLanguage([], "fr")).toBe("fr");
-  });
-
-  test("returns the first language when several are detected", () => {
+describe("resolveLanguage", () => {
+  test("prefers the first code chrome detected", () => {
     expect(
-      pickLanguage(
-        [
-          { language: "es", percentage: 70 },
-          { language: "en", percentage: 30 },
-        ],
-        "en",
-      ),
+      resolveLanguage([{ language: "es" }, { language: "en" }], "en"),
     ).toBe("es");
   });
 
-  test("skips entries with an empty language", () => {
-    expect(
-      pickLanguage([{ language: "" }, { language: "ko", percentage: 50 }], "en"),
-    ).toBe("ko");
+  test("falls back to the html lang when detection is undetermined", () => {
+    expect(resolveLanguage([{ language: "und" }], "de")).toBe("de");
   });
 
-  test("returns the fallback when every entry is empty", () => {
-    expect(pickLanguage([{ language: "" }], "de")).toBe("de");
+  test("falls back to the html lang when nothing was detected", () => {
+    expect(resolveLanguage([], "fr")).toBe("fr");
+  });
+
+  test("takes the base of a regional html lang", () => {
+    expect(resolveLanguage([], "zh-Hant-TW")).toBe("zh");
+  });
+
+  test("falls back to en when both sources are unknown", () => {
+    expect(resolveLanguage([{ language: "und" }], "")).toBe("en");
+    expect(resolveLanguage([{ language: "" }], "und")).toBe("en");
   });
 });

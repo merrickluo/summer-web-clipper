@@ -1,4 +1,5 @@
 import { fetchWithTimeout, readJsonResponse } from "./http";
+import { DEFAULT_LANGUAGE, baseTag } from "./language";
 
 export interface YoutubeTranscript {
   transcript: Array<{ text: string }>;
@@ -84,10 +85,10 @@ const readLanguage = (player: PlayerResponse | undefined): string => {
   const defaultAudio = audioTracks[renderer?.defaultAudioTrackIndex ?? 0];
   const defaultCaption = defaultAudio?.defaultCaptionTrackIndex;
 
-  return (
+  return baseTag(
     tracks[defaultCaption ?? -1]?.languageCode ??
-    tracks[0]?.languageCode ??
-    "en"
+      tracks[0]?.languageCode ??
+      DEFAULT_LANGUAGE,
   );
 };
 
