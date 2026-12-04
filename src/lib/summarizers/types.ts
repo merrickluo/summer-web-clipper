@@ -9,6 +9,7 @@ export interface SummarizerOptions {
   baseurl?: string;
   language?: string;
   systemPrompt?: string;
+  wordLimit?: number;
   timeoutMs: number;
 }
 

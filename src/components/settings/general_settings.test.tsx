@@ -46,6 +46,36 @@ describe("GeneralSettings summary language", () => {
   });
 });
 
+describe("GeneralSettings input word limit", () => {
+  test("renders the default word limit with its unit", () => {
+    const html = render();
+
+    expect(html).toContain("Input Word Limit");
+    expect(html).toContain('id="summary-word-limit"');
+    expect(html).toContain('value="20000"');
+    expect(html).toContain(">words</span>");
+  });
+
+  test("shows a stored custom word limit and preserves 0 for no limit", () => {
+    const custom = renderToStaticMarkup(
+      <GeneralSettings
+        settings={{ general: { wordLimit: 5000 } }}
+        dispatch={jest.fn()}
+      />,
+    );
+    expect(custom).toContain('value="5000"');
+
+    const unlimited = renderToStaticMarkup(
+      <GeneralSettings
+        settings={{ general: { wordLimit: 0 } }}
+        dispatch={jest.fn()}
+      />,
+    );
+    expect(unlimited).toContain('id="summary-word-limit"');
+    expect(unlimited).toContain('value="0"');
+  });
+});
+
 describe("GeneralSettings shortcut row", () => {
   test("shows the Chrome shortcut on macOS", () => {
     setUserAgent(

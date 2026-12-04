@@ -46,7 +46,10 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
   const model = configuredModel(options.model) ?? DEFAULT_GEMINI_MODEL;
   const baseurl = options.baseurl || DEFAULT_GEMINI_BASEURL;
   const language = options.language || doc.language;
-  const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
+  const sanitized = sanitizeContent(
+    `${doc.title}\n${doc.textContent}`,
+    options.wordLimit,
+  );
   const prompt = systemPrompt(language, options.systemPrompt);
   return await getCompletion(
     baseurl,
