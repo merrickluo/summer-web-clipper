@@ -29,4 +29,12 @@ describe("content stylesheet", () => {
     expect(css).toContain("--tw-border-style: solid");
     expect(css).toContain("--tw-shadow: 0 0 #0000");
   });
+
+  test("drives color-scheme from prefers-color-scheme on :host", () => {
+    const css = readCss();
+    expect(css).toMatch(/:host\s*\{[^}]*color-scheme:\s*light/);
+    expect(css).toMatch(
+      /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{[\s\S]*?:host\s*\{[^}]*color-scheme:\s*dark/,
+    );
+  });
 });

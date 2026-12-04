@@ -44,7 +44,7 @@ const Summary = ({
       aria-label="Open settings"
       title="Open settings"
       onClick={onOpenSettings}
-      className="mt-2 px-2.5 py-1 rounded-md text-sm font-medium text-gray-700 bg-white border border-gray-300 cursor-pointer hover:bg-gray-50 hover:text-blue-600 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+      className="mt-2 px-2.5 py-1 rounded-md text-sm font-medium text-gray-700 bg-white border border-gray-300 cursor-pointer hover:bg-gray-50 hover:text-blue-600 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-200 dark:bg-gray-800 dark:border-gray-600 dark:hover:bg-gray-700 dark:hover:text-blue-300 dark:hover:border-blue-400 dark:focus-visible:ring-blue-400"
     >
       Open settings
     </button>
@@ -55,7 +55,7 @@ const Summary = ({
       case "no-provider":
         return (
           <div className="flex flex-col items-start">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-gray-700 dark:text-gray-300">
               No summary provider selected, please check the settings.
             </p>
             {openSettings}
@@ -70,7 +70,7 @@ const Summary = ({
           <div className="flex flex-col items-start">
             <div
               role="alert"
-              className="w-full rounded-md bg-rose-50 border border-rose-200 px-2.5 py-2 text-sm text-rose-800"
+              className="w-full rounded-md bg-rose-50 border border-rose-200 px-2.5 py-2 text-sm text-rose-800 dark:bg-rose-950 dark:border-rose-800 dark:text-rose-200"
             >
               {state.message}
             </div>
@@ -99,7 +99,7 @@ const Summary = ({
       {metaLine && (
         <p
           title={metaLine}
-          className="mb-2 text-xs text-gray-500 truncate"
+          className="mb-2 text-xs text-gray-500 truncate dark:text-gray-400"
         >
           {metaLine}
         </p>

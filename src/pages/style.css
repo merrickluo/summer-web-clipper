@@ -6,3 +6,12 @@
 
     --z-index-999: 999;
 }
+
+@layer base {
+    @media (prefers-color-scheme: dark) {
+        :root,
+        :host {
+            --color-muted: #9ca3af; /* gray-400, 6.24:1 on DaisyUI dark base-100 */
+        }
+    }
+}

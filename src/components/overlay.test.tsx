@@ -62,4 +62,19 @@ describe("Overlay sizing", () => {
     expect(html).not.toContain("w-[clamp(20rem,33vw,30rem)]");
     expect(html).not.toContain("h-[clamp(24rem,60vh,44rem)]");
   });
+
+  test("provides dark mode surface, border, and text classes while keeping light mode classes", () => {
+    const html = renderToStaticMarkup(
+      <Overlay>
+        <div>content</div>
+      </Overlay>,
+    );
+
+    expect(html).toContain("bg-gray-50");
+    expect(html).toContain("border-gray-300");
+    expect(html).toContain("text-gray-900");
+    expect(html).toContain("dark:bg-gray-900");
+    expect(html).toContain("dark:border-gray-700");
+    expect(html).toContain("dark:text-gray-100");
+  });
 });

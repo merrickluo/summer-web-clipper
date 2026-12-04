@@ -22,4 +22,12 @@ describe("CollapsedBadge", () => {
 
     expect(html).toContain("text-gray-900");
   });
+
+  test("supports OS dark mode variants", () => {
+    const html = renderToStaticMarkup(<CollapsedBadge onClick={() => {}} />);
+
+    expect(html).toContain("dark:bg-gray-900");
+    expect(html).toContain("dark:border-gray-700");
+    expect(html).toContain("dark:text-gray-100");
+  });
 });

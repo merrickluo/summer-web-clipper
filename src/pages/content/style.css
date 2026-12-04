@@ -5,6 +5,7 @@
 @layer base {
   :host {
     all: initial;
+    color-scheme: light;
     font-family: var(--default-font-family);
     line-height: 1.5;
     -webkit-text-size-adjust: 100%;
@@ -34,5 +35,18 @@
     --tw-ring-offset-width: 0px;
     --tw-ring-offset-color: #fff;
     --tw-ring-offset-shadow: 0 0 #0000;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :host {
+      color-scheme: dark;
+    }
+
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      --tw-ring-offset-color: var(--color-gray-900, #101828);
+    }
   }
 }
