@@ -22,19 +22,16 @@ import Panel from "./panel";
 interface OverlayProps {
   children: ReactElement | ReactElement[];
   size?: OverlaySize | null;
+  getViewport?: () => ViewportSize;
   onSizeChange?: (size: OverlaySize) => void;
   onSizeCommit?: (size: OverlaySize) => void;
   ref?: Ref<HTMLDivElement>;
 }
 
-const currentViewport = (): ViewportSize => ({
-  width: window.innerWidth,
-  height: window.innerHeight,
-});
-
 const Overlay = ({
   children,
   size,
+  getViewport,
   onSizeChange,
   onSizeCommit,
   ref,
@@ -60,14 +57,14 @@ const Overlay = ({
 
   const resizeAt = (x: number, y: number): OverlaySize | null => {
     const start = dragStart.current;
-    if (!start) {
+    if (!start || !getViewport) {
       return null;
     }
 
     return resizeFromDrag(
       start.size,
       { dx: x - start.x, dy: y - start.y },
-      currentViewport(),
+      getViewport(),
     );
   };
 
@@ -102,7 +99,7 @@ const Overlay = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (!isOverlayArrowKey(event.key)) {
+    if (!isOverlayArrowKey(event.key) || !getViewport) {
       return;
     }
 
@@ -110,7 +107,7 @@ const Overlay = ({
     const next = resizeFromKeys(
       currentSize(),
       event.key,
-      currentViewport(),
+      getViewport(),
       event.shiftKey,
     );
     onSizeChange?.(next);
