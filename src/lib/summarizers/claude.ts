@@ -1,6 +1,8 @@
 import { Doc } from "@lib/readbility";
-import { requireModel, type SummarizerOptions } from "./meta";
+import { DEFAULT_CLAUDE_MODEL } from "@lib/models/catalog";
 import { fetchWithTimeout } from "../http";
+import { configuredModel } from "./meta";
+import type { Summarizer, SummarizerOptions } from "./types";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 interface ClaudeMessageResponse {
@@ -12,7 +14,7 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
     throw new Error("Claude API key not set");
   }
 
-  const model = requireModel("claude", options.model);
+  const model = configuredModel(options.model) ?? DEFAULT_CLAUDE_MODEL;
   const language = options.language || doc.language;
   const docXml = `<document>${doc.title}\n${sanitizeContent(
     doc.textContent,
@@ -54,7 +56,4 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
   return summary;
 };
 
-export default {
-  id: "claude",
-  summarize,
-};
+export default { id: "claude", summarize } satisfies Summarizer;

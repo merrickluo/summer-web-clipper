@@ -1,6 +1,6 @@
 import { Doc } from "@lib/readbility";
 import { getCompletion } from "../api/openai";
-import type { SummarizerOptions } from "./meta";
+import type { Summarizer, SummarizerOptions } from "./types";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> => {
@@ -30,7 +30,4 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
   );
 };
 
-export default {
-  id: "openai",
-  summarize,
-};
+export default { id: "openai", summarize } satisfies Summarizer;

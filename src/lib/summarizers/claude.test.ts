@@ -47,6 +47,15 @@ describe("Claude summarizer", () => {
     expect(JSON.parse(init.body).system).toContain("in de");
   });
 
+  test("falls back to the default model when none is configured", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await ClaudeSummarizer.summarize(doc, { apikey: "key", timeoutMs: 30_000 });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body).model).toBe("claude-haiku-5-5");
+  });
+
   test("uses a custom system prompt with the document language filled in", async () => {
     fetchMock.mockResolvedValue(completion("a summary"));
 

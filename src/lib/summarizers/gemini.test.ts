@@ -1,10 +1,13 @@
 import type { Doc } from "@lib/readbility";
 
 const mockGenerateContent = jest.fn();
+const mockGetGenerativeModel = jest.fn(() => ({
+  generateContent: mockGenerateContent,
+}));
 
 jest.mock("@google/generative-ai", () => ({
   GoogleGenerativeAI: jest.fn().mockImplementation(() => ({
-    getGenerativeModel: () => ({ generateContent: mockGenerateContent }),
+    getGenerativeModel: mockGetGenerativeModel,
   })),
 }));
 
@@ -23,6 +26,7 @@ const settings = {
 };
 
 beforeEach(() => {
+  mockGetGenerativeModel.mockClear();
   mockGenerateContent.mockReset().mockResolvedValue({
     response: { text: () => "a summary" },
   });
@@ -39,5 +43,14 @@ describe("Gemini summarizer", () => {
 
     const [request] = mockGenerateContent.mock.calls[0];
     expect(request.systemInstruction).toBe("Answer in de only.");
+  });
+
+  test("falls back to the default model when none is configured", async () => {
+    await GeminiSummarizer.summarize(doc, { apikey: "key", timeoutMs: 30_000 });
+
+    expect(mockGetGenerativeModel).toHaveBeenCalledWith(
+      { model: "gemini-4-hydrogen" },
+      expect.anything(),
+    );
   });
 });

@@ -5,6 +5,11 @@ export interface OpenAIProviderPreset {
   models: string[];
 }
 
+export interface ProviderInfo {
+  name: string;
+  defaultModel?: string;
+}
+
 export const CLAUDE_MODELS: string[] = [
   "claude-haiku-5-5",
   "claude-sonnet-5-5",
@@ -26,6 +31,17 @@ export const GEMINI_MODELS: string[] = [
 export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
 
 export const DEFAULT_GEMINI_BASEURL = "https://generativelanguage.googleapis.com";
+
+// Static provider data shared by the content script, which must not pull in
+// provider SDKs. Lives here rather than next to the summarizer modules.
+export const providers: Record<ModelProviderId, ProviderInfo> = {
+  claude: { name: "Claude AI", defaultModel: DEFAULT_CLAUDE_MODEL },
+  openai: { name: "OpenAI Compatible" },
+  gemini: { name: "Gemini", defaultModel: DEFAULT_GEMINI_MODEL },
+};
+
+export const isProviderId = (id: string): id is ModelProviderId =>
+  Object.hasOwn(providers, id);
 
 export const OPENAI_PROVIDERS: OpenAIProviderPreset[] = [
   {
