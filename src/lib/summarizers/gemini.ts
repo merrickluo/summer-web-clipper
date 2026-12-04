@@ -1,8 +1,8 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { DEFAULT_GEMINI_BASEURL } from "@lib/models/catalog";
+import { DEFAULT_GEMINI_BASEURL, DEFAULT_GEMINI_MODEL } from "@lib/models/catalog";
 import { Doc } from "@lib/readbility";
-import { requireModel } from "./meta";
-import { REQUEST_TIMEOUT_MS } from "../http";
+import { configuredModel } from "./meta";
+import type { Summarizer, SummarizerOptions } from "./types";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 const getCompletion = async (
@@ -38,12 +38,12 @@ const getCompletion = async (
   return result.response.text();
 };
 
-const summarize = async (doc: Doc, options: any): Promise<string> => {
-  if (!options?.apikey) {
+const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> => {
+  if (!options.apikey) {
     throw new Error("Google api key not set.");
   }
 
-  const model = requireModel("gemini", options);
+  const model = configuredModel(options.model) ?? DEFAULT_GEMINI_MODEL;
   const baseurl = options.baseurl || DEFAULT_GEMINI_BASEURL;
   const language = options.language || doc.language;
   const sanitized = sanitizeContent(`${doc.title}\n${doc.textContent}`, 20000);
@@ -54,11 +54,8 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
     model,
     prompt,
     sanitized,
-    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
+    options.timeoutMs,
   );
 };
 
-export default {
-  id: "gemini",
-  summarize,
-};
+export default { id: "gemini", summarize } satisfies Summarizer;

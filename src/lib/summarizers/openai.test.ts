@@ -14,6 +14,7 @@ const settings = {
   baseurl: "https://api.example.test",
   apikey: "key",
   model: "model",
+  timeoutMs: 30_000,
 };
 
 const completion = (text: string) =>

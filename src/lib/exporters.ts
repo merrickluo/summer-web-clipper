@@ -17,6 +17,14 @@ export const availableExporters = [
   },
 ];
 
+// Exporter ids come from `availableExporters` (the <select> options and the
+// overlay buttons), so a miss is a programming error.
 export const findExporter = (exporterId: string) => {
-  return availableExporters.find(({ id }) => id === exporterId);
+  const exporter = availableExporters.find(({ id }) => id === exporterId);
+
+  if (!exporter) {
+    throw new Error(`unknown exporter: ${exporterId}`);
+  }
+
+  return exporter;
 };

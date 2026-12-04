@@ -30,7 +30,7 @@ interface ModelInputProps {
   listId: string;
   defaultValue?: string;
   builtinModels: string[];
-  apikey?: string;
+  apikey: string;
   baseurl?: string;
   onChange: (value: string) => void;
 }

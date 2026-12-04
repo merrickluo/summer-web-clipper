@@ -1,3 +1,5 @@
+import type { SummaryMeta } from "./summarizers/meta";
+
 export type SummaryState =
   | { type: "no-provider" }
   | { type: "auto-off" }
@@ -6,12 +8,12 @@ export type SummaryState =
   | { type: "loading" };
 
 export interface SummaryStateInput {
-  valid: boolean;
+  meta?: SummaryMeta;
   auto: boolean;
   isFetched: boolean;
   isFetching: boolean;
-  error?: { message?: unknown } | null;
-  data?: { summary?: string } | null;
+  error?: Error | null;
+  data?: { summary: string };
 }
 
 const CONFIG_ERROR_PATTERNS = [
@@ -21,18 +23,18 @@ const CONFIG_ERROR_PATTERNS = [
   /no available summarizer/i,
 ];
 
-export const isConfigError = (message: string | undefined): boolean =>
-  !!message && CONFIG_ERROR_PATTERNS.some((pattern) => pattern.test(message));
+export const isConfigError = (message: string): boolean =>
+  CONFIG_ERROR_PATTERNS.some((pattern) => pattern.test(message));
 
 export const summaryState = ({
-  valid,
+  meta,
   auto,
   isFetched,
   isFetching,
   error,
   data,
 }: SummaryStateInput): SummaryState => {
-  if (!valid) {
+  if (!meta) {
     return { type: "no-provider" };
   }
 
@@ -41,12 +43,15 @@ export const summaryState = ({
   }
 
   if (error?.message) {
-    const message = String(error.message);
-    return { type: "error", message, configError: isConfigError(message) };
+    return {
+      type: "error",
+      message: error.message,
+      configError: isConfigError(error.message),
+    };
   }
 
   if (data) {
-    return { type: "summary", text: data.summary ?? "" };
+    return { type: "summary", text: data.summary };
   }
 
   return { type: "loading" };

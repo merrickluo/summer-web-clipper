@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { BiRefresh, BiReset } from "react-icons/bi";
 import { loadPublicSettings } from "@lib/settings";
 import { sendMessage } from "@lib/browser";
-import { availableExporters } from "@lib/exporters";
+import { availableExporters, findExporter } from "@lib/exporters";
 import Summary from "@components/summary";
 import CopyButton from "@components/copy_button";
 import ExportBar, { type ExportStatus } from "@components/export_bar";
@@ -34,20 +34,12 @@ const fetchSummary = async (doc: Doc | undefined): Promise<SummaryResult> => {
 
 interface ExportParams {
   exporterId: string;
-  doc?: Doc;
+  doc: Doc;
   summary?: string;
 }
 
-const doExport = async ({ exporterId, doc, summary }: ExportParams) => {
-  return await sendMessage({
-    action: "export",
-    payload: {
-      exporterId,
-      doc: doc,
-      summary: summary,
-    },
-  });
-};
+const doExport = ({ exporterId, doc, summary }: ExportParams) =>
+  sendMessage({ action: "export", payload: { exporterId, doc, summary } });
 
 const Main = () => {
   const doc = useQuery({ queryKey: ["doc"], queryFn: fetchDoc, retry: false });
@@ -67,6 +59,7 @@ const Main = () => {
   const [status, setStatus] = useState<ExportStatus>();
   const exporting = useRef(false);
   const mutation = useMutation({ mutationFn: doExport });
+  const meta = summarizerMeta(settings);
 
   const handleExport = (exporterId: string) => {
     if (exporting.current) {
@@ -78,9 +71,7 @@ const Main = () => {
       return;
     }
 
-    const name =
-      availableExporters.find(({ id }) => id === exporterId)?.name ??
-      exporterId;
+    const name = findExporter(exporterId).name;
 
     exporting.current = true;
     setStatus(undefined);
@@ -143,9 +134,8 @@ const Main = () => {
         <div className="text-base bg-white p-2 rounded-lg border-1 border-gray-300">
           <Summary
             summary={summary}
-            valid={!!summarizerMeta(settings)}
             auto={settings?.general?.autoSummary ?? false}
-            meta={summarizerMeta(settings)}
+            meta={meta}
           />
         </div>
       </PanelBody>

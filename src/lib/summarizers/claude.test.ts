@@ -10,7 +10,11 @@ const doc = {
   language: "de",
 } as Doc;
 
-const settings = { apikey: "key", model: "claude-haiku-4-5-20251001" };
+const settings = {
+  apikey: "key",
+  model: "claude-haiku-4-5-20251001",
+  timeoutMs: 30_000,
+};
 
 const completion = (text: string) =>
   new Response(JSON.stringify({ content: [{ type: "text", text }] }));
@@ -43,6 +47,15 @@ describe("Claude summarizer", () => {
     expect(JSON.parse(init.body).system).toContain("in de");
   });
 
+  test("falls back to the default model when none is configured", async () => {
+    fetchMock.mockResolvedValue(completion("a summary"));
+
+    await ClaudeSummarizer.summarize(doc, { apikey: "key", timeoutMs: 30_000 });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body).model).toBe("claude-haiku-5-5");
+  });
+
   test("uses a custom system prompt with the document language filled in", async () => {
     fetchMock.mockResolvedValue(completion("a summary"));
 
@@ -64,10 +77,10 @@ describe("Claude summarizer", () => {
     expect(JSON.parse(init.body).system).toContain("in fr");
   });
 
-  test("rejects with a clear error when options are undefined", async () => {
-    await expect(ClaudeSummarizer.summarize(doc, undefined)).rejects.toThrow(
-      "Claude API key not set",
-    );
+  test("rejects with a clear error when the api key is missing", async () => {
+    await expect(
+      ClaudeSummarizer.summarize(doc, { timeoutMs: 30_000 }),
+    ).rejects.toThrow("Claude API key not set");
   });
 
   test("rejects with the status and body for a failed request", async () => {

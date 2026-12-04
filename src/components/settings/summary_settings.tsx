@@ -1,11 +1,17 @@
 import { SettingsFormProps } from "@components/types";
 import { FormField, SettingsCard } from "@components/settings/settings_layout";
-import { availableSummarizers, selectedSummarizer } from "@lib/summarizers";
+import { providers } from "@lib/models/catalog";
+import { availableSummarizers, findSummarizer } from "@lib/summarizers";
 import { DEFAULT_SYSTEM_PROMPT_TEMPLATE } from "@lib/summarizers/utils";
 import { SyntheticEvent, useCallback, useMemo, useState } from "react";
+import { summarizerSettings } from "./summarizers";
 
 const SummarySettings = ({ settings, dispatch }: SettingsFormProps) => {
-  const selected = useMemo(() => selectedSummarizer(settings), [settings]);
+  const selected = useMemo(
+    () => findSummarizer(settings.selectedSummarizer),
+    [settings],
+  );
+  const SettingsComp = selected ? summarizerSettings[selected.id] : undefined;
   const [prompt, setPrompt] = useState(
     settings.general?.systemPrompt ?? DEFAULT_SYSTEM_PROMPT_TEMPLATE,
   );
@@ -57,17 +63,17 @@ const SummarySettings = ({ settings, dispatch }: SettingsFormProps) => {
               <option key="empty" value="">
                 Select provider
               </option>
-              {availableSummarizers.map(({ id, name }) => (
+              {availableSummarizers.map(({ id }) => (
                 <option key={id} value={id}>
-                  {name}
+                  {providers[id].name}
                 </option>
               ))}
             </select>
           </FormField>
 
-          {selected && (
+          {SettingsComp && (
             <div className="pt-5 border-t border-base-300/70">
-              <selected.SettingsComp settings={settings} dispatch={dispatch} />
+              <SettingsComp settings={settings} dispatch={dispatch} />
             </div>
           )}
         </div>

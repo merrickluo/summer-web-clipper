@@ -8,9 +8,7 @@ const ExportSettings = ({ settings, dispatch }: SettingsFormProps) => {
 
   const handleSelectExporter = useCallback(
     (event: SyntheticEvent<HTMLSelectElement>) => {
-      const exporter =
-        findExporter(event.currentTarget.value) || availableExporters[0];
-      setSelected(exporter);
+      setSelected(findExporter(event.currentTarget.value));
     },
     [],
   );
@@ -26,7 +24,7 @@ const ExportSettings = ({ settings, dispatch }: SettingsFormProps) => {
             id="exporters"
             className="select w-full"
             onChange={handleSelectExporter}
-            defaultValue={selected?.id}
+            defaultValue={selected.id}
           >
             {availableExporters.map(({ id, name }) => (
               <option key={id} value={id}>
@@ -36,11 +34,9 @@ const ExportSettings = ({ settings, dispatch }: SettingsFormProps) => {
           </select>
         </FormField>
 
-        {selected && (
-          <div className="pt-5 border-t border-base-300/70">
-            <selected.SettingsComp settings={settings} dispatch={dispatch} />
-          </div>
-        )}
+        <div className="pt-5 border-t border-base-300/70">
+          <selected.SettingsComp settings={settings} dispatch={dispatch} />
+        </div>
       </div>
     </SettingsCard>
   );

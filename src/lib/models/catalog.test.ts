@@ -5,7 +5,24 @@ import {
   GEMINI_MODELS,
   OPENAI_PROVIDERS,
   builtinModelsFor,
+  isProviderId,
+  providers,
 } from "./catalog";
+
+describe("providers", () => {
+  test("has an entry for every provider id and nothing else", () => {
+    expect(isProviderId("claude")).toBe(true);
+    expect(isProviderId("openai")).toBe(true);
+    expect(isProviderId("toString")).toBe(false);
+    expect(isProviderId("unknown")).toBe(false);
+  });
+
+  test("only Claude and Gemini ship a default model", () => {
+    expect(providers.claude.defaultModel).toBe(DEFAULT_CLAUDE_MODEL);
+    expect(providers.gemini.defaultModel).toBe(DEFAULT_GEMINI_MODEL);
+    expect(providers.openai.defaultModel).toBeUndefined();
+  });
+});
 
 describe("model catalog", () => {
   test("provides updated built-in defaults for Claude and Gemini", () => {

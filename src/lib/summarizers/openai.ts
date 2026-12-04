@@ -1,10 +1,10 @@
 import { Doc } from "@lib/readbility";
-import { REQUEST_TIMEOUT_MS } from "../http";
 import { getCompletion } from "../api/openai";
+import type { Summarizer, SummarizerOptions } from "./types";
 import { sanitizeContent, systemPrompt } from "./utils";
 
-const summarize = async (doc: Doc, options: any): Promise<string> => {
-  if (!options?.baseurl || !options?.apikey || !options?.model) {
+const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> => {
+  if (!options.baseurl || !options.apikey || !options.model) {
     throw new Error(
       "OpenAI backend is not properly configured, pls review it in Options."
     );
@@ -26,11 +26,8 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
         content: sanitizeContent(`${doc.title}\n${doc.textContent}`),
       },
     ],
-    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
+    options.timeoutMs,
   );
 };
 
-export default {
-  id: "openai",
-  summarize,
-};
+export default { id: "openai", summarize } satisfies Summarizer;

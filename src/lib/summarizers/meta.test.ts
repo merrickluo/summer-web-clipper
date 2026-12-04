@@ -1,9 +1,4 @@
-import {
-  formatSummaryMeta,
-  requireModel,
-  resolveModel,
-  summarizerMeta,
-} from "./meta";
+import { formatSummaryMeta, summarizerMeta } from "./meta";
 import type { Settings } from "@lib/settings";
 
 const settings = (over: Settings): Settings => over;
@@ -94,36 +89,5 @@ describe("formatSummaryMeta", () => {
 
   test("is empty without metadata", () => {
     expect(formatSummaryMeta(undefined)).toBe("");
-  });
-});
-
-describe("resolveModel", () => {
-  test("falls back to the provider default", () => {
-    expect(resolveModel("claude", undefined)).toBe("claude-haiku-5-5");
-    expect(resolveModel("gemini", {})).toBe("gemini-4-hydrogen");
-  });
-
-  test("prefers a configured model and trims it", () => {
-    expect(resolveModel("claude", { model: " claude-sonnet-4-5 " })).toBe(
-      "claude-sonnet-4-5",
-    );
-  });
-
-  test("treats a blank configured model as unset", () => {
-    expect(resolveModel("gemini", { model: "  " })).toBe("gemini-4-hydrogen");
-  });
-
-  test("has no default for an unconfigured openai backend", () => {
-    expect(resolveModel("openai", {})).toBeUndefined();
-  });
-});
-
-describe("requireModel", () => {
-  test("returns the default when nothing is configured", () => {
-    expect(requireModel("claude", undefined)).toBe("claude-haiku-5-5");
-  });
-
-  test("throws when a provider has no model", () => {
-    expect(() => requireModel("openai" as "claude", {})).toThrow();
   });
 });

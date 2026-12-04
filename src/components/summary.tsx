@@ -15,21 +15,19 @@ const openOptions = () => {
 
 const Summary = ({
   summary,
-  valid,
   auto,
   meta,
   onOpenSettings = openOptions,
 }: {
   summary: UseQueryResult<SummaryResult>;
-  valid: boolean;
   auto: boolean;
   meta?: SummaryMeta;
   onOpenSettings?: () => void;
 }) => {
   const { error, data, isFetching, isFetched } = summary;
-  const metaLine = formatSummaryMeta(meta ?? data?.meta);
+  const metaLine = formatSummaryMeta(meta);
   const state = summaryState({
-    valid,
+    meta,
     auto,
     isFetched,
     isFetching,

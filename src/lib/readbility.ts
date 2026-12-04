@@ -1,5 +1,5 @@
 import { isProbablyReaderable, Readability } from "@mozilla/readability";
-import { normalizeLanguage, pickLanguage } from "./language";
+import { resolveLanguage } from "./language";
 import { fetchYoutubeTranscript, YoutubeTranscript } from "./youtube";
 
 export interface Doc {
@@ -54,7 +54,7 @@ export const youtubeDoc = (
     readable: true,
     youtube: true,
     title: transcript.metadata.title || fallbackTitle,
-    language: transcript.metadata.language || "en",
+    language: transcript.metadata.language,
     textContent,
     length: textContent.length,
   };
@@ -93,13 +93,13 @@ export const parseDocument = async (isYoutube: boolean): Promise<Doc> => {
     throw new Error("readability parse failed");
   }
 
-  const fallback = normalizeLanguage(document.documentElement.lang) || "en";
-
-  // use the first possible language
   const langInfo = (await chrome.i18n.detectLanguage(
     parsedDoc.textContent ?? "",
   )) as unknown as chrome.i18n.LanguageDetectionResult;
-  const language = pickLanguage(langInfo.languages, fallback);
+  const language = resolveLanguage(
+    langInfo.languages,
+    document.documentElement.lang,
+  );
 
   return normalizeDoc(parsedDoc, window.location.href, readable, language);
 };

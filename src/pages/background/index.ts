@@ -8,26 +8,16 @@ import {
 import { Doc } from "@lib/readbility";
 import { FetchModelsParams, refreshProviderModels } from "@lib/models/remote";
 import { DEFAULT_TIMEOUT_SECONDS, loadSettings } from "@lib/settings";
-import { summarizerMeta } from "@lib/summarizers/meta";
+import { findSummarizer } from "@lib/summarizers";
 import JoplinExporter from "@lib/exporters/joplin";
 import OrgModeExporter from "@lib/exporters/orgmode";
-import ClaudeSummarizer from "@lib/summarizers/claude";
-import GeminiSummarizer from "@lib/summarizers/gemini";
-import OpenAISummarizer from "@lib/summarizers/openai";
 
-const availableSummarizers = [
-  ClaudeSummarizer,
-  GeminiSummarizer,
-  OpenAISummarizer,
-];
 const availableExporters = [OrgModeExporter, JoplinExporter];
 
 const doSummarize = async (doc: Doc) => {
   const settings = await loadSettings();
 
-  const summarizer = availableSummarizers.find(
-    ({ id }) => id === settings.selectedSummarizer,
-  );
+  const summarizer = findSummarizer(settings.selectedSummarizer);
   if (!summarizer) {
     throw new Error("no available summarizer");
   }
@@ -40,33 +30,27 @@ const doSummarize = async (doc: Doc) => {
     timeoutMs:
       (settings.general?.timeout ?? DEFAULT_TIMEOUT_SECONDS) * 1000,
   });
-  const meta = summarizerMeta(settings);
 
-  if (!meta) {
-    throw new Error("no available summarizer");
-  }
-
-  return { summary, meta };
+  return { summary };
 };
 
 interface ExportPayload {
   exporterId: string;
   doc: Doc;
-  summary: string;
+  summary?: string;
 }
 
-const doExport = async (payload: ExportPayload) => {
+const doExport = async ({ exporterId, doc, summary }: ExportPayload) => {
   const settings = await loadSettings();
-  const { exporterId, doc, summary } = payload;
 
   const exporter = availableExporters.find(({ id }) => id === exporterId);
   if (!exporter) {
     throw new Error("no matching exporter found");
   }
 
-  return await exporter.export(
-    { doc: doc, summary: summary },
-    settings?.exporters?.[exporterId]
+  return exporter.export(
+    { doc, summary },
+    settings.exporters?.[exporterId] ?? {},
   );
 };
 
@@ -94,11 +78,7 @@ const handleMessageAsync = async (
 
         break;
       case "export":
-        payload = await doExport({
-          exporterId: msg.payload.exporterId,
-          doc: msg.payload.doc,
-          summary: msg.payload.summary,
-        });
+        payload = await doExport(msg.payload);
         break;
       case "open_options":
         await chrome.runtime.openOptionsPage();

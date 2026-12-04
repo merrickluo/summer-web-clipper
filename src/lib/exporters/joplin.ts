@@ -1,9 +1,5 @@
-import {
-  buildNote,
-  createNote,
-  findClipperPort,
-  JoplinSettings,
-} from "../joplin";
+import { buildNote, createNote, findClipperPort } from "../joplin";
+import type { JoplinSettings } from "../joplin";
 import { Doc } from "../readbility";
 
 interface Clip {
@@ -11,11 +7,8 @@ interface Clip {
   summary?: string;
 }
 
-const exportToJoplin = async (
-  { doc, summary }: Clip,
-  options?: JoplinSettings,
-) => {
-  const { token, notebookId } = options ?? {};
+const exportToJoplin = async ({ doc, summary }: Clip, options: JoplinSettings) => {
+  const { token, notebookId } = options;
 
   if (!token) {
     throw new Error(
@@ -27,9 +20,13 @@ const exportToJoplin = async (
     throw new Error("Choose a Joplin notebook in the settings.");
   }
 
-  const port = await findClipperPort(options?.port);
+  const port = await findClipperPort(options.port);
 
-  return createNote(port, token, buildNote({ doc, summary }, options ?? {}));
+  return createNote(
+    port,
+    token,
+    buildNote({ doc, summary }, { notebookId, template: options.template }),
+  );
 };
 
 export default {
