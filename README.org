@@ -29,7 +29,7 @@ Most long blog or articles on the internet don't have a summary, which can make 
 - pnpm 11
 
 ** Build
-- run =nvm install && nvm use=
+- run =nix develop= (or =nvm install && nvm use=)
 - run =pnpm install --frozen-lockfile=
 - run =make dev-firefox= or =make dev-chrome=
 - use web-ext: =pnpm exec web-ext run -s public/=, or load =public/= folder manually in the browser
