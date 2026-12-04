@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { BiRefresh, BiReset } from "react-icons/bi";
 import { loadPublicSettings } from "@lib/settings";
 import { sendMessage } from "@lib/browser";
+import { executeExport, type ExportParams } from "@lib/export-client";
 import { availableExporters, findExporter } from "@lib/exporters";
 import Summary from "@components/summary";
 import CopyButton from "@components/copy_button";
@@ -32,15 +33,6 @@ const fetchSummary = async (doc: Doc | undefined): Promise<SummaryResult> => {
   });
 };
 
-interface ExportParams {
-  exporterId: string;
-  doc: Doc;
-  summary?: string;
-}
-
-const doExport = ({ exporterId, doc, summary }: ExportParams) =>
-  sendMessage({ action: "export", payload: { exporterId, doc, summary } });
-
 const Main = () => {
   const doc = useQuery({ queryKey: ["doc"], queryFn: fetchDoc, retry: false });
   const { data: settings } = useQuery({
@@ -58,7 +50,9 @@ const Main = () => {
 
   const [status, setStatus] = useState<ExportStatus>();
   const exporting = useRef(false);
-  const mutation = useMutation({ mutationFn: doExport });
+  const mutation = useMutation({
+    mutationFn: (params: ExportParams) => executeExport(params),
+  });
   const meta = summarizerMeta(settings);
 
   const handleExport = (exporterId: string) => {
@@ -87,6 +81,12 @@ const Main = () => {
       },
     );
   };
+
+  const enabledExporters = settings
+    ? availableExporters.filter(({ id }) =>
+        settings.enabledExporters.includes(id),
+      )
+    : [];
 
   return (
     <div className="flex flex-col flex-1 min-h-0 p-3">
@@ -141,8 +141,12 @@ const Main = () => {
       </PanelBody>
       <PanelFooter className="pt-3">
         <ExportBar
-          exporters={availableExporters}
+          exporters={enabledExporters}
+          loading={!settings}
           onExport={handleExport}
+          onOpenSettings={() => {
+            void sendMessage({ action: "open_options" });
+          }}
           pendingExporterId={
             mutation.isPending ? mutation.variables?.exporterId : undefined
           }

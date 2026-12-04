@@ -3,16 +3,19 @@ import {
   BackgroundMessage,
   createOptionsButton,
   MessageResponse,
+  openNewTab,
   toggleOrInjectContent,
 } from "@lib/browser";
 import { Doc } from "@lib/readbility";
 import { FetchModelsParams, refreshProviderModels } from "@lib/models/remote";
+import { isObsidianUri } from "@lib/obsidian";
 import { DEFAULT_TIMEOUT_SECONDS, loadSettings } from "@lib/settings";
 import { findSummarizer } from "@lib/summarizers";
 import JoplinExporter from "@lib/exporters/joplin";
+import ObsidianExporter from "@lib/exporters/obsidian";
 import OrgModeExporter from "@lib/exporters/orgmode";
 
-const availableExporters = [OrgModeExporter, JoplinExporter];
+const availableExporters = [OrgModeExporter, JoplinExporter, ObsidianExporter];
 
 const doSummarize = async (doc: Doc) => {
   const settings = await loadSettings();
@@ -86,6 +89,14 @@ const handleMessageAsync = async (
       case "fetch_models":
         payload = await doFetchModels(msg.payload);
         break;
+      case "open_url": {
+        const url = msg.payload?.url;
+        if (!isObsidianUri(url)) {
+          throw new Error("unsupported export URI");
+        }
+        await openNewTab(url);
+        break;
+      }
     }
 
     sendResponse({ type: "success", payload });

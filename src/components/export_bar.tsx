@@ -16,6 +16,8 @@ export interface ExportStatus {
 interface ExportBarProps {
   exporters: ExporterButton[];
   onExport: (exporterId: string) => void;
+  onOpenSettings?: () => void;
+  loading?: boolean;
   pendingExporterId?: string;
   status?: ExportStatus;
 }
@@ -23,11 +25,34 @@ interface ExportBarProps {
 const ExportBar = ({
   exporters,
   onExport,
+  onOpenSettings,
+  loading = false,
   pendingExporterId,
   status,
 }: ExportBarProps) => {
   const pending = exporters.find(({ id }) => id === pendingExporterId);
   const message = pending ? `Saving to ${pending.name}` : status?.message;
+
+  if (loading) {
+    return <div className="min-h-10" />;
+  }
+
+  if (exporters.length === 0) {
+    return (
+      <div className="flex items-center justify-end gap-2">
+        <p className="text-sm text-gray-500">No exporters enabled.</p>
+        {onOpenSettings && (
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="text-sm font-medium text-blue-600 bg-transparent border-0 p-0 cursor-pointer hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+          >
+            Configure
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-1">

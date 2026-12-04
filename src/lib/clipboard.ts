@@ -25,8 +25,33 @@ export const feedbackLabel = (feedback: CopyFeedback): string => {
   }
 };
 
+const defaultCopyWriter = async (text: string): Promise<void> => {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text);
+  }
+
+  if (typeof document !== "undefined" && document.body) {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    try {
+      if (document.execCommand("copy")) {
+        return;
+      }
+    } finally {
+      textarea.remove();
+    }
+  }
+
+  throw new Error("Clipboard API is not available");
+};
+
 export const copyText = (
   text: string,
-  write: (text: string) => Promise<void> = (t) =>
-    navigator.clipboard.writeText(t),
+  write: (text: string) => Promise<void> = defaultCopyWriter,
 ): Promise<void> => write(text);

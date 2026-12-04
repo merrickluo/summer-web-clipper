@@ -6,7 +6,7 @@ export interface ContentMessage {
 declare const browser: any;
 
 export interface BackgroundMessage {
-  action: "summarize" | "export" | "open_options" | "fetch_models";
+  action: "summarize" | "export" | "open_options" | "fetch_models" | "open_url";
   payload?: any;
 }
 
@@ -86,7 +86,7 @@ export const toggleOrInjectContent = async (
 };
 
 export const openNewTab = (url: string) => {
-  chrome.tabs.create({ url });
+  return chrome.tabs.create({ url });
 };
 
 export const requestHostPermissions = async (origins: string[]) => {

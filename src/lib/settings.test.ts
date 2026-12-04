@@ -1,4 +1,5 @@
 import {
+  isExporterEnabled,
   loadPublicSettings,
   publicSettings,
   Settings,
@@ -33,9 +34,11 @@ describe("publicSettings", () => {
       publicSettings({
         selectedSummarizer: "claude",
         general: { autoSummary: true },
+        exporters: { obsidian: { enabled: true } },
       }),
     ).toEqual({
       selectedSummarizer: "claude",
+      enabledExporters: ["obsidian"],
       general: { autoSummary: true },
     });
   });
@@ -46,6 +49,7 @@ describe("publicSettings", () => {
     expect(publicView).toEqual({
       selectedSummarizer: "claude",
       selectedModel: "claude-3",
+      enabledExporters: ["orgmode"],
       general: { autoSummary: true },
     });
     expect(JSON.stringify(publicView)).not.toContain(SECRET);
@@ -66,22 +70,59 @@ describe("publicSettings", () => {
 
     expect(publicView.selectedSummarizer).toBeUndefined();
     expect(publicView.general.autoSummary).toBeUndefined();
+    expect(publicView.enabledExporters).toEqual([]);
     expect(JSON.stringify(publicView)).not.toContain(SECRET);
   });
 
   test("tolerates empty or partial settings", () => {
     expect(publicSettings({})).toEqual({
       selectedSummarizer: undefined,
+      enabledExporters: [],
       general: { autoSummary: undefined },
     });
     expect(publicSettings({ general: {} })).toEqual({
       selectedSummarizer: undefined,
+      enabledExporters: [],
       general: { autoSummary: undefined },
     });
     expect(publicSettings({ selectedSummarizer: "gemini" })).toEqual({
       selectedSummarizer: "gemini",
+      enabledExporters: [],
       general: { autoSummary: undefined },
     });
+  });
+});
+
+describe("isExporterEnabled", () => {
+  test("returns false for unconfigured exporters", () => {
+    expect(isExporterEnabled("obsidian", {})).toBe(false);
+    expect(isExporterEnabled("orgmode", { exporters: {} })).toBe(false);
+  });
+
+  test("honors explicit enabled flags over legacy configuration", () => {
+    const settings: Settings = {
+      exporters: {
+        orgmode: { template: "org-protocol://x", enabled: false },
+        obsidian: { enabled: true },
+      },
+    };
+
+    expect(isExporterEnabled("orgmode", settings)).toBe(false);
+    expect(isExporterEnabled("obsidian", settings)).toBe(true);
+  });
+
+  test("treats previously configured exporters without an enabled flag as enabled", () => {
+    const settings: Settings = {
+      exporters: {
+        orgmode: { template: "org-protocol://x?ref={url}" },
+        joplin: { token: "tok" },
+        obsidian: { vault: "Notes" },
+      },
+    };
+
+    expect(isExporterEnabled("orgmode", settings)).toBe(true);
+    expect(isExporterEnabled("joplin", settings)).toBe(true);
+    expect(isExporterEnabled("obsidian", settings)).toBe(true);
   });
 });
 
@@ -143,6 +184,7 @@ describe("loadPublicSettings", () => {
     await expect(loadPublicSettings()).resolves.toEqual({
       selectedSummarizer: "claude",
       selectedModel: "claude-3",
+      enabledExporters: ["orgmode"],
       general: { autoSummary: true },
     });
     expect(get).toHaveBeenCalled();
@@ -154,6 +196,7 @@ describe("loadPublicSettings", () => {
 
     await expect(loadPublicSettings()).resolves.toEqual({
       selectedSummarizer: undefined,
+      enabledExporters: [],
       general: { autoSummary: undefined },
     });
   });
@@ -191,6 +234,49 @@ describe("updateSettings", () => {
       template: "{url}",
     });
     expect(updated.exporters?.orgmode).toEqual({ template: "keep" });
+    expect(set).toHaveBeenCalledWith(updated);
+  });
+
+  test("merges Obsidian exporter settings without touching other exporters", async () => {
+    const settings: Settings = {
+      exporters: {
+        obsidian: { vault: "Main", useClipboard: true },
+        joplin: { token: "keep" },
+      },
+    };
+
+    const updated = await updateSettings(settings, {
+      type: "exporters/obsidian/update",
+      payload: { folder: "Clippings", useClipboard: false, silent: true },
+    });
+
+    expect(updated.exporters?.obsidian).toEqual({
+      vault: "Main",
+      folder: "Clippings",
+      useClipboard: false,
+      silent: true,
+    });
+    expect(updated.exporters?.joplin).toEqual({ token: "keep" });
+    expect(set).toHaveBeenCalledWith(updated);
+  });
+
+  test("toggles an exporter's enabled state without losing its settings", async () => {
+    const settings: Settings = {
+      exporters: {
+        obsidian: { vault: "Main", folder: "Clippings" },
+      },
+    };
+
+    const updated = await updateSettings(settings, {
+      type: "exporters/setEnabled",
+      payload: { id: "obsidian", enabled: false },
+    });
+
+    expect(updated.exporters?.obsidian).toEqual({
+      vault: "Main",
+      folder: "Clippings",
+      enabled: false,
+    });
     expect(set).toHaveBeenCalledWith(updated);
   });
 });

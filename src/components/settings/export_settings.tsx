@@ -1,16 +1,41 @@
 import { SettingsFormProps } from "@components/types";
-import { FormField, SettingsCard } from "@components/settings/settings_layout";
+import {
+  FormField,
+  SettingRow,
+  SettingsCard,
+} from "@components/settings/settings_layout";
 import { availableExporters, findExporter } from "@lib/exporters";
+import { isExporterEnabled } from "@lib/settings";
 import { SyntheticEvent, useCallback, useState } from "react";
 
 const ExportSettings = ({ settings, dispatch }: SettingsFormProps) => {
   const [selected, setSelected] = useState(availableExporters[0]);
+  const [enabledOverrides, setEnabledOverrides] = useState<
+    Record<string, boolean>
+  >({});
 
   const handleSelectExporter = useCallback(
     (event: SyntheticEvent<HTMLSelectElement>) => {
       setSelected(findExporter(event.currentTarget.value));
     },
     [],
+  );
+
+  const enabled =
+    selected.id in enabledOverrides
+      ? enabledOverrides[selected.id]
+      : isExporterEnabled(selected.id, settings);
+
+  const handleToggleEnabled = useCallback(
+    (event: SyntheticEvent<HTMLInputElement>) => {
+      const next = event.currentTarget.checked;
+      setEnabledOverrides((current) => ({ ...current, [selected.id]: next }));
+      dispatch({
+        type: "exporters/setEnabled",
+        payload: { id: selected.id, enabled: next },
+      });
+    },
+    [dispatch, selected],
   );
 
   return (
@@ -35,7 +60,27 @@ const ExportSettings = ({ settings, dispatch }: SettingsFormProps) => {
         </FormField>
 
         <div className="pt-5 border-t border-base-300/70">
-          <selected.SettingsComp settings={settings} dispatch={dispatch} />
+          <SettingRow
+            label={`Enable ${selected.name}`}
+            description={`Show ${selected.name} in the clipper overlay export bar.`}
+            htmlFor="exporter-enabled"
+          >
+            <input
+              id="exporter-enabled"
+              type="checkbox"
+              className="toggle toggle-primary"
+              checked={enabled}
+              onChange={handleToggleEnabled}
+            />
+          </SettingRow>
+        </div>
+
+        <div className="pt-5 border-t border-base-300/70">
+          <selected.SettingsComp
+            key={selected.id}
+            settings={settings}
+            dispatch={dispatch}
+          />
         </div>
       </div>
     </SettingsCard>
