@@ -1,5 +1,20 @@
 import type { PublicSettings, Settings } from "@lib/settings";
-import { DEFAULT_CLAUDE_MODEL, DEFAULT_GEMINI_MODEL } from "@lib/models/catalog";
+import {
+  DEFAULT_CLAUDE_MODEL,
+  DEFAULT_GEMINI_MODEL,
+  type ModelProviderId,
+} from "@lib/models/catalog";
+
+// Resolved by the background script before calling a summarizer. Fields the
+// user may not have configured stay optional; `timeoutMs` is always set.
+export interface SummarizerOptions {
+  apikey?: string;
+  model?: string;
+  baseurl?: string;
+  language?: string;
+  systemPrompt?: string;
+  timeoutMs: number;
+}
 
 export interface SummaryMeta {
   id: string;
@@ -23,9 +38,7 @@ export const providerDefaults: Record<string, ProviderDefault> = {
   gemini: { name: "Gemini", model: DEFAULT_GEMINI_MODEL },
 };
 
-const configuredModel = (options: any): string | undefined => {
-  const model = options?.model;
-
+const configuredModel = (model: unknown): string | undefined => {
   if (typeof model !== "string" || model.trim() === "") {
     return undefined;
   }
@@ -34,23 +47,18 @@ const configuredModel = (options: any): string | undefined => {
 };
 
 export const resolveModel = (
-  id: string,
-  options: any,
-): string | undefined => {
-  return configuredModel(options) ?? providerDefaults[id]?.model;
-};
+  id: ModelProviderId,
+  model?: string,
+): string | undefined => configuredModel(model) ?? providerDefaults[id].model;
 
-export const requireModel = (
-  id: "claude" | "gemini",
-  options: any,
-): string => {
-  const model = resolveModel(id, options);
+export const requireModel = (id: ModelProviderId, model?: string): string => {
+  const resolved = resolveModel(id, model);
 
-  if (!model) {
+  if (!resolved) {
     throw new Error(`no model configured for ${id}`);
   }
 
-  return model;
+  return resolved;
 };
 
 export const summarizerMeta = (
@@ -64,9 +72,11 @@ export const summarizerMeta = (
   }
 
   const publicModel =
-    "selectedModel" in settings ? configuredModel({ model: settings.selectedModel }) : undefined;
+    "selectedModel" in settings ? configuredModel(settings.selectedModel) : undefined;
   const summarizerModel =
-    "summarizers" in settings ? configuredModel(settings.summarizers?.[id]) : undefined;
+    "summarizers" in settings
+      ? configuredModel(settings.summarizers?.[id]?.model)
+      : undefined;
   const model = publicModel ?? summarizerModel ?? provider.model;
 
   return model ? { id, name: provider.name, model } : { id, name: provider.name };

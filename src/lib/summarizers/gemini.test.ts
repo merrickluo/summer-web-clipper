@@ -19,6 +19,7 @@ const doc = {
 const settings = {
   apikey: "key",
   model: "gemini-4-hydrogen",
+  timeoutMs: 30_000,
 };
 
 beforeEach(() => {

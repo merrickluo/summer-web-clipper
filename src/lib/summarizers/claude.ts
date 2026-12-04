@@ -1,18 +1,18 @@
 import { Doc } from "@lib/readbility";
-import { requireModel } from "./meta";
-import { REQUEST_TIMEOUT_MS, fetchWithTimeout } from "../http";
+import { requireModel, type SummarizerOptions } from "./meta";
+import { fetchWithTimeout } from "../http";
 import { sanitizeContent, systemPrompt } from "./utils";
 
 interface ClaudeMessageResponse {
   content: Array<{ type: string; text?: string }>;
 }
 
-const summarize = async (doc: Doc, options: any): Promise<string> => {
-  if (!options?.apikey) {
+const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> => {
+  if (!options.apikey) {
     throw new Error("Claude API key not set");
   }
 
-  const model = requireModel("claude", options);
+  const model = requireModel("claude", options.model);
   const language = options.language || doc.language;
   const docXml = `<document>${doc.title}\n${sanitizeContent(
     doc.textContent,
@@ -35,7 +35,7 @@ const summarize = async (doc: Doc, options: any): Promise<string> => {
       }),
     },
     "Claude",
-    options.timeoutMs ?? REQUEST_TIMEOUT_MS,
+    options.timeoutMs,
   );
 
   if (!response.ok) {
