@@ -8,7 +8,6 @@ import {
 import { Doc } from "@lib/readbility";
 import { FetchModelsParams, refreshProviderModels } from "@lib/models/remote";
 import { DEFAULT_TIMEOUT_SECONDS, loadSettings } from "@lib/settings";
-import { summarizerMeta } from "@lib/summarizers/meta";
 import JoplinExporter from "@lib/exporters/joplin";
 import OrgModeExporter from "@lib/exporters/orgmode";
 import ClaudeSummarizer from "@lib/summarizers/claude";
@@ -40,13 +39,8 @@ const doSummarize = async (doc: Doc) => {
     timeoutMs:
       (settings.general?.timeout ?? DEFAULT_TIMEOUT_SECONDS) * 1000,
   });
-  const meta = summarizerMeta(settings);
 
-  if (!meta) {
-    throw new Error("no available summarizer");
-  }
-
-  return { summary, meta };
+  return { summary };
 };
 
 interface ExportPayload {

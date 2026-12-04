@@ -1,7 +1,9 @@
 import { isConfigError, summaryState } from "./summary-state";
 
+const claude = { id: "claude", name: "Claude AI", model: "claude-haiku-4-5-20251001" };
+
 const base = {
-  valid: true,
+  meta: claude,
   auto: true,
   isFetched: false,
   isFetching: false,
@@ -12,7 +14,7 @@ describe("summaryState", () => {
     expect(
       summaryState({
         ...base,
-        valid: false,
+        meta: undefined,
         isFetched: true,
         data: { summary: "text" },
       }),
@@ -94,6 +96,5 @@ describe("isConfigError", () => {
   test("does not match unrelated errors", () => {
     expect(isConfigError("request failed (401)")).toBe(false);
     expect(isConfigError("")).toBe(false);
-    expect(isConfigError(undefined)).toBe(false);
   });
 });

@@ -67,6 +67,7 @@ const Main = () => {
   const [status, setStatus] = useState<ExportStatus>();
   const exporting = useRef(false);
   const mutation = useMutation({ mutationFn: doExport });
+  const meta = summarizerMeta(settings);
 
   const handleExport = (exporterId: string) => {
     if (exporting.current) {
@@ -143,9 +144,8 @@ const Main = () => {
         <div className="text-base bg-white p-2 rounded-lg border-1 border-gray-300">
           <Summary
             summary={summary}
-            valid={!!summarizerMeta(settings)}
             auto={settings?.general?.autoSummary ?? false}
-            meta={summarizerMeta(settings)}
+            meta={meta}
           />
         </div>
       </PanelBody>

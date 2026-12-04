@@ -24,7 +24,6 @@ export interface SummaryMeta {
 
 export interface SummaryResult {
   summary: string;
-  meta: SummaryMeta;
 }
 
 interface ProviderDefault {
