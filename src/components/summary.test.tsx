@@ -153,6 +153,8 @@ describe("Summary states", () => {
     expect(html).toContain("Claude API request failed (401)");
     expect(html).toContain("bg-rose-50");
     expect(html).toContain("text-rose-800");
+    expect(html).toContain("dark:bg-rose-950");
+    expect(html).toContain("dark:text-rose-200");
     expect(html).not.toContain("Open settings");
   });
 

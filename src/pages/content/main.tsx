@@ -146,7 +146,7 @@ const Main = () => {
                 : doc.data?.title}
           </h1>
           {doc.isError && (
-            <p className="text-xs text-red-600 ml-1 mt-0.5 line-clamp-1">
+            <p className="text-xs text-red-600 dark:text-red-400 ml-1 mt-0.5 line-clamp-1">
               {(doc.error as Error)?.message}
             </p>
           )}
@@ -177,7 +177,7 @@ const Main = () => {
         </div>
       </div>
       <PanelBody className="mt-2">
-        <div className="text-base bg-white p-2 rounded-lg border-1 border-gray-300">
+        <div className="text-base bg-white p-2 rounded-lg border-1 border-gray-300 dark:bg-gray-800 dark:border-gray-700">
           <Summary
             summary={summary}
             auto={settings?.general?.autoSummary ?? false}

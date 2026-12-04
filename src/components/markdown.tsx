@@ -22,7 +22,7 @@ const HEADING_CLASSES: Record<number, string> = {
   3: "text-sm font-semibold leading-snug",
   4: "text-sm font-medium",
   5: "text-xs font-semibold",
-  6: "text-xs font-medium text-gray-600",
+  6: "text-xs font-medium text-gray-600 dark:text-gray-400",
 };
 
 const renderHeading = (
@@ -105,7 +105,7 @@ const renderInlineToken = (token: Token, key: string): ReactNode => {
       return (
         <code
           key={key}
-          className="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs"
+          className="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs dark:bg-gray-700"
         >
           {t.text}
         </code>
@@ -131,7 +131,7 @@ const renderInlineToken = (token: Token, key: string): ReactNode => {
           title={t.title ?? undefined}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 underline hover:text-blue-800"
+          className="text-blue-600 underline hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
         >
           {label}
         </a>
@@ -179,7 +179,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
       return (
         <blockquote
           key={key}
-          className="border-l-2 border-gray-300 pl-3 text-gray-600 space-y-1.5"
+          className="border-l-2 border-gray-300 pl-3 text-gray-600 space-y-1.5 dark:border-gray-600 dark:text-gray-300"
         >
           {renderBlocks(t.tokens, key)}
         </blockquote>
@@ -228,21 +228,21 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
       return (
         <pre
           key={key}
-          className="overflow-x-auto rounded bg-gray-100 p-2 font-mono text-xs leading-normal"
+          className="overflow-x-auto rounded bg-gray-100 p-2 font-mono text-xs leading-normal dark:bg-gray-900"
         >
           <code>{t.text}</code>
         </pre>
       );
     }
     case "hr":
-      return <hr key={key} className="border-t border-gray-200" />;
+      return <hr key={key} className="border-t border-gray-200 dark:border-gray-700" />;
     case "table": {
       const t = token as Tokens.Table;
       return (
         <div key={key} className="overflow-x-auto">
           <table className="w-full border-collapse text-xs">
             <thead>
-              <tr className="border-b border-gray-300">
+              <tr className="border-b border-gray-300 dark:border-gray-600">
                 {t.header.map((cell, i) => (
                   <th
                     key={`${key}-h${i}`}
@@ -257,7 +257,7 @@ const renderBlockToken = (token: Token, key: string): ReactNode => {
               {t.rows.map((row, r) => (
                 <tr
                   key={`${key}-r${r}`}
-                  className="border-b border-gray-200"
+                  className="border-b border-gray-200 dark:border-gray-700"
                 >
                   {row.map((cell, c) => (
                     <td key={`${key}-r${r}-c${c}`} className="px-2 py-1">

@@ -43,4 +43,13 @@ describe("Header", () => {
 
     expect(html).toMatch(new RegExp(`>${pkg.version}<`));
   });
+
+  test("includes dark mode background and border variants", () => {
+    const html = renderOverlayHeader();
+
+    expect(html).toContain("bg-white");
+    expect(html).toContain("border-gray-300");
+    expect(html).toContain("dark:bg-gray-800");
+    expect(html).toContain("dark:border-gray-700");
+  });
 });

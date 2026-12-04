@@ -122,7 +122,7 @@ const Overlay = ({
     <div
       ref={ref}
       style={style}
-      className={`fixed z-999 bottom-2 right-2 ${sizeClasses} max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] rounded-lg border border-gray-300 bg-gray-50 text-gray-900 shadow-sm overflow-hidden`}
+      className={`fixed z-999 bottom-2 right-2 ${sizeClasses} max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] rounded-lg border border-gray-300 bg-gray-50 text-gray-900 shadow-sm overflow-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100`}
     >
       <Panel>{children}</Panel>
       <button
@@ -134,11 +134,11 @@ const Overlay = ({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerCancel}
         onKeyDown={handleKeyDown}
-        className="absolute top-0 left-0 z-10 flex items-center justify-center w-4 h-4 p-0 bg-transparent border-0 rounded-br-md cursor-nwse-resize touch-none hover:bg-blue-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="absolute top-0 left-0 z-10 flex items-center justify-center w-4 h-4 p-0 bg-transparent border-0 rounded-br-md cursor-nwse-resize touch-none hover:bg-blue-600/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-blue-400/20 dark:focus-visible:ring-blue-400"
       >
         <span
           aria-hidden
-          className="block w-2 h-2 border-t-2 border-l-2 border-gray-400 rounded-tl"
+          className="block w-2 h-2 border-t-2 border-l-2 border-gray-400 rounded-tl dark:border-gray-500"
         />
       </button>
     </div>
