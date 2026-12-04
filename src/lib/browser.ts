@@ -36,8 +36,115 @@ export const sendMessage = async (
   }
 };
 
+export const SUMMARIZE_PORT_NAME = "summarize";
+
+export interface SummarizePortRequest {
+  action: "summarize";
+  payload: unknown;
+}
+
+export type SummarizePortMessage =
+  | { type: "chunk"; delta: string }
+  | { type: "done"; summary: string }
+  | { type: "error"; payload: string };
+
+export interface StreamSummaryOptions {
+  onChunk?: (delta: string) => void;
+  signal?: AbortSignal;
+}
+
+export const streamSummary = (
+  doc: unknown,
+  { onChunk, signal }: StreamSummaryOptions = {},
+): Promise<{ summary: string }> => {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+      return;
+    }
+
+    const port = chrome.runtime.connect({ name: SUMMARIZE_PORT_NAME });
+    let settled = false;
+
+    const cleanup = () => {
+      signal?.removeEventListener("abort", handleAbort);
+      port.onMessage.removeListener(handleMessage);
+      port.onDisconnect.removeListener(handleDisconnect);
+    };
+
+    const disconnectQuietly = () => {
+      try {
+        port.disconnect();
+      } catch {
+        // Port may already be disconnected.
+      }
+    };
+
+    const finish = (fn: () => void) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      cleanup();
+      fn();
+    };
+
+    const handleAbort = () => {
+      finish(() => {
+        disconnectQuietly();
+        reject(signal?.reason ?? new DOMException("Aborted", "AbortError"));
+      });
+    };
+
+    const handleMessage = (msg: SummarizePortMessage) => {
+      if (msg.type === "chunk") {
+        onChunk?.(msg.delta);
+        return;
+      }
+
+      if (msg.type === "done") {
+        finish(() => {
+          disconnectQuietly();
+          resolve({ summary: msg.summary });
+        });
+        return;
+      }
+
+      if (msg.type === "error") {
+        finish(() => {
+          disconnectQuietly();
+          reject(new Error(msg.payload));
+        });
+      }
+    };
+
+    const handleDisconnect = () => {
+      const runtimeError = chrome.runtime.lastError?.message;
+      finish(() => {
+        reject(
+          new Error(
+            runtimeError ||
+              "Summary connection closed unexpectedly before completion.",
+          ),
+        );
+      });
+    };
+
+    signal?.addEventListener("abort", handleAbort, { once: true });
+    port.onMessage.addListener(handleMessage);
+    port.onDisconnect.addListener(handleDisconnect);
+    port.postMessage({ action: "summarize", payload: doc } satisfies SummarizePortRequest);
+  });
+};
+
 export const addMessageListener = (callback: MessageListener) => {
   chrome.runtime.onMessage.addListener(callback);
+};
+
+export const addConnectListener = (
+  callback: (port: chrome.runtime.Port) => void,
+) => {
+  chrome.runtime.onConnect.addListener(callback);
 };
 
 export const localStorageGet = () => {

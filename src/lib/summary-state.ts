@@ -3,6 +3,7 @@ import type { SummaryMeta } from "./summarizers/meta";
 export type SummaryState =
   | { type: "no-provider" }
   | { type: "auto-off" }
+  | { type: "streaming"; text: string }
   | { type: "error"; message: string; configError: boolean }
   | { type: "summary"; text: string }
   | { type: "loading" };
@@ -12,6 +13,7 @@ export interface SummaryStateInput {
   auto: boolean;
   isFetched: boolean;
   isFetching: boolean;
+  streamingText?: string;
   error?: Error | null;
   data?: { summary: string };
 }
@@ -31,6 +33,7 @@ export const summaryState = ({
   auto,
   isFetched,
   isFetching,
+  streamingText,
   error,
   data,
 }: SummaryStateInput): SummaryState => {
@@ -40,6 +43,10 @@ export const summaryState = ({
 
   if (!auto && !(isFetched || isFetching)) {
     return { type: "auto-off" };
+  }
+
+  if (isFetching && streamingText) {
+    return { type: "streaming", text: streamingText };
   }
 
   if (error?.message) {

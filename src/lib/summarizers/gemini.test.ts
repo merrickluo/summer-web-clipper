@@ -1,8 +1,10 @@
 import type { Doc } from "@lib/readbility";
 
 const mockGenerateContent = jest.fn();
+const mockGenerateContentStream = jest.fn();
 const mockGetGenerativeModel = jest.fn(() => ({
   generateContent: mockGenerateContent,
+  generateContentStream: mockGenerateContentStream,
 }));
 
 jest.mock("@google/generative-ai", () => ({
@@ -33,6 +35,7 @@ beforeEach(() => {
   mockGenerateContent.mockReset().mockResolvedValue({
     response: { text: () => "a summary" },
   });
+  mockGenerateContentStream.mockReset();
 });
 
 describe("Gemini summarizer", () => {
@@ -87,5 +90,117 @@ describe("Gemini summarizer", () => {
     const unlimited: string =
       mockGenerateContent.mock.calls[1][0].contents[0].parts[0].text;
     expect(unlimited.split(" ")).toHaveLength(20011);
+  });
+
+  describe("streaming", () => {
+    test("streams deltas via generateContentStream and returns full text", async () => {
+      async function* chunks() {
+        yield { text: () => "" };
+        yield { text: () => "Part 1" };
+        yield { text: () => " Part 2" };
+      }
+
+      mockGenerateContentStream.mockResolvedValue({
+        stream: chunks(),
+        response: Promise.resolve({ text: () => "Part 1 Part 2" }),
+      });
+
+      const deltas: string[] = [];
+      await expect(
+        GeminiSummarizer.summarize(doc, {
+          ...settings,
+          stream: true,
+          onChunk: (delta) => deltas.push(delta),
+        }),
+      ).resolves.toBe("Part 1 Part 2");
+
+      expect(deltas).toEqual(["Part 1", " Part 2"]);
+      expect(mockGenerateContent).not.toHaveBeenCalled();
+      const [, requestOptions] = mockGenerateContentStream.mock.calls[0];
+      expect(requestOptions.signal).toBeInstanceOf(AbortSignal);
+      expect(requestOptions.timeout).toBeUndefined();
+    });
+
+    test("rejects when the stream finishes without text", async () => {
+      async function* chunks() {
+        yield { text: () => "" };
+      }
+
+      mockGenerateContentStream.mockResolvedValue({
+        stream: chunks(),
+        response: Promise.resolve({ text: () => "" }),
+      });
+
+      await expect(
+        GeminiSummarizer.summarize(doc, { ...settings, stream: true }),
+      ).rejects.toThrow(new Error("Gemini stream ended without message content"));
+    });
+
+    test("keeps streaming past the timeout duration as long as chunks arrive", async () => {
+      async function* chunks() {
+        yield { text: () => "a" };
+        await new Promise((r) => setTimeout(r, 30));
+        yield { text: () => "b" };
+        await new Promise((r) => setTimeout(r, 30));
+      }
+
+      mockGenerateContentStream.mockResolvedValue({
+        stream: chunks(),
+        response: Promise.resolve({ text: () => "ab" }),
+      });
+
+      await expect(
+        GeminiSummarizer.summarize(doc, {
+          ...settings,
+          timeoutMs: 50,
+          stream: true,
+        }),
+      ).resolves.toBe("ab");
+    });
+
+    test("times out when the stream stalls between chunks", async () => {
+      async function* chunks() {
+        yield { text: () => "a" };
+        await new Promise(() => {});
+      }
+
+      mockGenerateContentStream.mockResolvedValue({
+        stream: chunks(),
+        response: Promise.reject(new Error("aborted")),
+      });
+
+      await expect(
+        GeminiSummarizer.summarize(doc, {
+          ...settings,
+          timeoutMs: 25,
+          stream: true,
+        }),
+      ).rejects.toThrow(new Error("Gemini request timed out after 25ms"));
+    });
+
+    test("aborts when the caller signal aborts mid-stream", async () => {
+      const caller = new AbortController();
+      const reason = new Error("caller aborted");
+
+      async function* chunks() {
+        yield { text: () => "a" };
+        await new Promise(() => {});
+      }
+
+      mockGenerateContentStream.mockResolvedValue({
+        stream: chunks(),
+        response: Promise.reject(reason),
+      });
+
+      await expect(
+        GeminiSummarizer.summarize(doc, {
+          ...settings,
+          timeoutMs: 1000,
+          stream: true,
+          onChunk: () => caller.abort(reason),
+          signal: caller.signal,
+        }),
+      ).rejects.toBe(reason);
+    });
   });
 });

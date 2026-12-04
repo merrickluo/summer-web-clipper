@@ -2,6 +2,8 @@ import {
   createOptionsButton,
   onLocalStorageChanged,
   requestHostPermissions,
+  streamSummary,
+  SUMMARIZE_PORT_NAME,
   toggleOrInjectContent,
 } from "./browser";
 
@@ -228,5 +230,117 @@ describe("requestHostPermissions", () => {
     await expect(requestHostPermissions(["http://localhost/*"])).resolves.toBe(
       false,
     );
+  });
+});
+
+describe("streamSummary", () => {
+  type Listener<T = any> = (arg: T) => void;
+
+  const createMockPort = () => {
+    const messageListeners = new Set<Listener>();
+    const disconnectListeners = new Set<() => void>();
+    const postMessage = jest.fn();
+    const disconnect = jest.fn();
+
+    const port = {
+      name: SUMMARIZE_PORT_NAME,
+      postMessage,
+      disconnect,
+      onMessage: {
+        addListener: jest.fn((fn: Listener) => messageListeners.add(fn)),
+        removeListener: jest.fn((fn: Listener) => messageListeners.delete(fn)),
+      },
+      onDisconnect: {
+        addListener: jest.fn((fn: () => void) => disconnectListeners.add(fn)),
+        removeListener: jest.fn((fn: () => void) =>
+          disconnectListeners.delete(fn),
+        ),
+      },
+    };
+
+    return {
+      port,
+      emitMessage: (msg: unknown) => {
+        for (const fn of [...messageListeners]) {
+          fn(msg);
+        }
+      },
+      emitDisconnect: () => {
+        for (const fn of [...disconnectListeners]) {
+          fn();
+        }
+      },
+    };
+  };
+
+  let mockPort: ReturnType<typeof createMockPort>;
+  const connectMock = jest.fn();
+
+  beforeEach(() => {
+    mockPort = createMockPort();
+    connectMock.mockReset().mockReturnValue(mockPort.port);
+    (globalThis as any).chrome = {
+      runtime: {
+        connect: connectMock,
+        lastError: undefined,
+      },
+    };
+  });
+
+  afterEach(() => {
+    delete (globalThis as any).chrome;
+  });
+
+  test("forwards streamed chunks and resolves on done", async () => {
+    const doc = { title: "Hello", url: "https://example.test" };
+    const deltas: string[] = [];
+
+    const pending = streamSummary(doc, {
+      onChunk: (delta) => deltas.push(delta),
+    });
+
+    expect(connectMock).toHaveBeenCalledWith({ name: SUMMARIZE_PORT_NAME });
+    expect(mockPort.port.postMessage).toHaveBeenCalledWith({
+      action: "summarize",
+      payload: doc,
+    });
+
+    mockPort.emitMessage({ type: "chunk", delta: "One " });
+    mockPort.emitMessage({ type: "chunk", delta: "two" });
+    mockPort.emitMessage({ type: "done", summary: "One two" });
+
+    await expect(pending).resolves.toEqual({ summary: "One two" });
+    expect(deltas).toEqual(["One ", "two"]);
+    expect(mockPort.port.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  test("rejects on error message and disconnects", async () => {
+    const pending = streamSummary({ title: "Hello" });
+
+    mockPort.emitMessage({ type: "error", payload: "bad api key" });
+
+    await expect(pending).rejects.toThrow(new Error("bad api key"));
+    expect(mockPort.port.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  test("rejects if the port disconnects before completion", async () => {
+    const pending = streamSummary({ title: "Hello" });
+
+    mockPort.emitDisconnect();
+
+    await expect(pending).rejects.toThrow(
+      new Error("Summary connection closed unexpectedly before completion."),
+    );
+  });
+
+  test("disconnects and rejects when aborted by signal", async () => {
+    const controller = new AbortController();
+    const reason = new Error("aborted");
+
+    const pending = streamSummary({ title: "Hello" }, { signal: controller.signal });
+    controller.abort(reason);
+
+    await expect(pending).rejects.toBe(reason);
+    expect(mockPort.port.disconnect).toHaveBeenCalledTimes(1);
   });
 });

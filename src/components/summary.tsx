@@ -17,11 +17,13 @@ const Summary = ({
   summary,
   auto,
   meta,
+  streamingText,
   onOpenSettings = openOptions,
 }: {
   summary: UseQueryResult<SummaryResult>;
   auto: boolean;
   meta?: SummaryMeta;
+  streamingText?: string;
   onOpenSettings?: () => void;
 }) => {
   const { error, data, isFetching, isFetched } = summary;
@@ -31,6 +33,7 @@ const Summary = ({
     auto,
     isFetched,
     isFetching,
+    streamingText,
     error,
     data,
   });
@@ -72,6 +75,16 @@ const Summary = ({
               {state.message}
             </div>
             {state.configError && openSettings}
+          </div>
+        );
+      case "streaming":
+        return (
+          <div aria-busy="true" data-streaming="true">
+            <Markdown text={state.text} />
+            <span
+              aria-hidden="true"
+              className="inline-block w-1.5 h-3.5 mt-1 align-middle bg-gray-400 animate-pulse rounded-sm"
+            />
           </div>
         );
       case "summary":
