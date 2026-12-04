@@ -14,5 +14,6 @@ describe("ExportSettings", () => {
     expect(html).toContain('id="exporters"');
     expect(html).toContain("select w-full");
     expect(html).not.toContain("Select exporter");
+    expect(html).toContain('<option value="obsidian">Obsidian</option>');
   });
 });

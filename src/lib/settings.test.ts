@@ -193,4 +193,27 @@ describe("updateSettings", () => {
     expect(updated.exporters?.orgmode).toEqual({ template: "keep" });
     expect(set).toHaveBeenCalledWith(updated);
   });
+
+  test("merges Obsidian exporter settings without touching other exporters", async () => {
+    const settings: Settings = {
+      exporters: {
+        obsidian: { vault: "Main", useClipboard: true },
+        joplin: { token: "keep" },
+      },
+    };
+
+    const updated = await updateSettings(settings, {
+      type: "exporters/obsidian/update",
+      payload: { folder: "Clippings", useClipboard: false, silent: true },
+    });
+
+    expect(updated.exporters?.obsidian).toEqual({
+      vault: "Main",
+      folder: "Clippings",
+      useClipboard: false,
+      silent: true,
+    });
+    expect(updated.exporters?.joplin).toEqual({ token: "keep" });
+    expect(set).toHaveBeenCalledWith(updated);
+  });
 });
