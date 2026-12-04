@@ -4,7 +4,7 @@ import { summaryQueryOptions } from "@lib/summary-query";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BiRefresh, BiReset } from "react-icons/bi";
 import { loadPublicSettings } from "@lib/settings";
-import { sendMessage } from "@lib/browser";
+import { sendMessage, streamSummary, type StreamSummaryOptions } from "@lib/browser";
 import { executeExport, type ExportParams } from "@lib/export-client";
 import { availableExporters, findExporter } from "@lib/exporters";
 import Summary from "@components/summary";
@@ -24,15 +24,15 @@ const fetchDoc = async (): Promise<Doc> => {
   return parseDocument(isYoutube, url);
 };
 
-const fetchSummary = async (doc: Doc | undefined): Promise<SummaryResult> => {
+const fetchSummary = async (
+  doc: Doc | undefined,
+  options?: StreamSummaryOptions,
+): Promise<SummaryResult> => {
   if (!doc) {
     throw new Error("cannot summarize before the document is parsed");
   }
 
-  return await sendMessage({
-    action: "summarize",
-    payload: doc,
-  });
+  return await streamSummary(doc, options);
 };
 
 const Main = () => {
@@ -44,11 +44,55 @@ const Main = () => {
     refetchOnMount: "always",
   });
 
+  const [streamingText, setStreamingText] = useState("");
+  const streamRequestId = useRef(0);
+
   const summary = useQuery({
     queryKey: ["summary", doc.data?.url],
-    queryFn: () => fetchSummary(doc.data),
+    queryFn: async ({ signal }) => {
+      const requestId = ++streamRequestId.current;
+      let accumulated = "";
+      let frameId: number | undefined;
+
+      const flush = () => {
+        frameId = undefined;
+        if (streamRequestId.current === requestId) {
+          setStreamingText(accumulated);
+        }
+      };
+
+      const cancelFrame = () => {
+        if (frameId !== undefined && typeof cancelAnimationFrame === "function") {
+          cancelAnimationFrame(frameId);
+          frameId = undefined;
+        }
+      };
+
+      setStreamingText("");
+
+      try {
+        return await fetchSummary(doc.data, {
+          signal,
+          onChunk: (delta) => {
+            accumulated += delta;
+            if (typeof requestAnimationFrame === "function") {
+              if (frameId === undefined) {
+                frameId = requestAnimationFrame(flush);
+              }
+            } else if (streamRequestId.current === requestId) {
+              setStreamingText(accumulated);
+            }
+          },
+        });
+      } finally {
+        cancelFrame();
+      }
+    },
     ...summaryQueryOptions(settings?.general?.autoSummary, doc.data),
   });
+
+  const completedSummary =
+    summary.isFetching && streamingText ? undefined : summary.data?.summary;
 
   const [status, setStatus] = useState<ExportStatus>();
   const exporting = useRef(false);
@@ -72,7 +116,7 @@ const Main = () => {
     exporting.current = true;
     setStatus(undefined);
     mutation.mutate(
-      { exporterId, doc: doc.data, summary: summary.data?.summary },
+      { exporterId, doc: doc.data, summary: completedSummary },
       {
         onSuccess: () => setStatus({ type: "success", message: `Saved to ${name}` }),
         onError: (error) =>
@@ -108,7 +152,7 @@ const Main = () => {
           )}
         </div>
         <div className="flex items-start">
-          <CopyButton text={summary.data?.summary} />
+          <CopyButton text={completedSummary} />
           {doc.isError ? (
             <IconButton
               label="Retry"
@@ -138,6 +182,7 @@ const Main = () => {
             summary={summary}
             auto={settings?.general?.autoSummary ?? false}
             meta={meta}
+            streamingText={streamingText}
           />
         </div>
       </PanelBody>

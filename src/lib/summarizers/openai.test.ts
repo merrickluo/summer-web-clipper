@@ -48,6 +48,40 @@ describe("OpenAI summarizer", () => {
       role: "system",
       content: "Answer in de only.",
     });
+    expect(JSON.parse(init.body).stream).toBeUndefined();
+  });
+
+  test("streams deltas when stream option is enabled", async () => {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          encoder.encode('data: {"choices":[{"delta":{"content":"Part 1"}}]}\n\n'),
+        );
+        controller.enqueue(
+          encoder.encode('data: {"choices":[{"delta":{"content":" Part 2"}}]}\n\n'),
+        );
+        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+        controller.close();
+      },
+    });
+    fetchMock.mockResolvedValue(
+      new Response(stream, {
+        headers: { "content-type": "text/event-stream" },
+      }),
+    );
+
+    const deltas: string[] = [];
+    await expect(
+      OpenAISummarizer.summarize(doc, {
+        ...settings,
+        stream: true,
+        onChunk: (delta) => deltas.push(delta),
+      }),
+    ).resolves.toBe("Part 1 Part 2");
+
+    expect(deltas).toEqual(["Part 1", " Part 2"]);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).stream).toBe(true);
   });
 
   test("bounds an oversized document body to the shared word budget", async () => {

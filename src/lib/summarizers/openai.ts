@@ -30,6 +30,11 @@ const summarize = async (doc: Doc, options: SummarizerOptions): Promise<string> 
       },
     ],
     options.timeoutMs,
+    {
+      stream: Boolean(options.stream),
+      onChunk: options.onChunk,
+      signal: options.signal,
+    },
   );
 };
 

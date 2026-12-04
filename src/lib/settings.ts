@@ -16,6 +16,7 @@ export type SettingsActionType =
   | "general/setTimeout"
   | "general/setWordLimit"
   | "general/setSystemPrompt"
+  | "general/setStream"
   | "summarizers/select"
   | "summarizers/claude/setApikey"
   | "summarizers/claude/setClaudeModel"
@@ -80,6 +81,15 @@ export const updateSettings = async (
         general: {
           ...settings.general,
           systemPrompt: action.payload as string,
+        },
+      };
+      break;
+    case "general/setStream":
+      settings = {
+        ...settings,
+        general: {
+          ...settings.general,
+          stream: action.payload as boolean,
         },
       };
       break;

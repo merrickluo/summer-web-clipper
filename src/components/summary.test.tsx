@@ -26,12 +26,21 @@ const render = ({
   meta,
   summary = result(),
   auto = true,
+  streamingText,
 }: {
   meta: SummaryMeta | undefined;
   summary?: UseQueryResult<SummaryResult>;
   auto?: boolean;
+  streamingText?: string;
 }) =>
-  renderToStaticMarkup(<Summary summary={summary} auto={auto} meta={meta} />);
+  renderToStaticMarkup(
+    <Summary
+      summary={summary}
+      auto={auto}
+      meta={meta}
+      streamingText={streamingText}
+    />,
+  );
 
 describe("Summary meta line", () => {
   test("shows the provider and model before generation starts", () => {
@@ -145,5 +154,19 @@ describe("Summary states", () => {
     expect(html).toContain("bg-rose-50");
     expect(html).toContain("text-rose-800");
     expect(html).not.toContain("Open settings");
+  });
+
+  test("renders streaming markdown while fetching", () => {
+    const html = render({
+      meta: claude,
+      summary: result({ isFetching: true }),
+      streamingText: "**Streaming** in progress",
+    });
+
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('data-streaming="true"');
+    expect(html).toContain("<strong");
+    expect(html).toContain("Streaming</strong> in progress");
+    expect(html).not.toContain("Generating summary");
   });
 });

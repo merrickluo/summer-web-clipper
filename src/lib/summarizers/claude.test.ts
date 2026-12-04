@@ -130,4 +130,183 @@ describe("Claude summarizer", () => {
       new Error("Claude API request failed (401): invalid api key"),
     );
   });
+
+  describe("streaming", () => {
+    const encoder = new TextEncoder();
+
+    const sseResponse = (chunks: string[], status = 200) => {
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          for (const chunk of chunks) {
+            controller.enqueue(encoder.encode(chunk));
+          }
+          controller.close();
+        },
+      });
+      return new Response(stream, {
+        status,
+        headers: { "content-type": "text/event-stream" },
+      });
+    };
+
+    test("streams text_delta events across split chunks and returns full text", async () => {
+      fetchMock.mockResolvedValue(
+        sseResponse([
+          "event: message_start\ndata: {\"type\":\"message_start\"}\n\n",
+          "event: ping\ndata: {\"type\":\"ping\"}\n\n",
+          "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"hmm\"}}\n\n",
+          "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"Hel",
+          "lo \"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"Claude\"}}\r\n\r\n",
+          "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n",
+        ]),
+      );
+
+      const deltas: string[] = [];
+      await expect(
+        ClaudeSummarizer.summarize(doc, {
+          ...settings,
+          stream: true,
+          onChunk: (delta) => deltas.push(delta),
+        }),
+      ).resolves.toBe("Hello Claude");
+
+      expect(deltas).toEqual(["Hello ", "Claude"]);
+      const [, init] = fetchMock.mock.calls[0];
+      expect(JSON.parse(init.body).stream).toBe(true);
+      expect(init.headers.accept).toBe("text/event-stream");
+    });
+
+    test("falls back when the endpoint returns application/json", async () => {
+      fetchMock.mockResolvedValue(
+        new Response(
+          JSON.stringify({ content: [{ type: "text", text: "plain json" }] }),
+          { headers: { "content-type": "application/json" } },
+        ),
+      );
+
+      const deltas: string[] = [];
+      await expect(
+        ClaudeSummarizer.summarize(doc, {
+          ...settings,
+          stream: true,
+          onChunk: (delta) => deltas.push(delta),
+        }),
+      ).resolves.toBe("plain json");
+      expect(deltas).toEqual(["plain json"]);
+    });
+
+    test("rejects with status and body for a failed streaming request", async () => {
+      fetchMock.mockResolvedValue(new Response("overloaded", { status: 529 }));
+
+      await expect(
+        ClaudeSummarizer.summarize(doc, { ...settings, stream: true }),
+      ).rejects.toThrow(new Error("Claude API request failed (529): overloaded"));
+    });
+
+    test("surfaces in-stream error events", async () => {
+      fetchMock.mockResolvedValue(
+        sseResponse([
+          'event: error\ndata: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}\n\n',
+        ]),
+      );
+
+      await expect(
+        ClaudeSummarizer.summarize(doc, { ...settings, stream: true }),
+      ).rejects.toThrow(new Error("Claude stream error: Overloaded"));
+    });
+
+    test("rejects when the stream ends without text content", async () => {
+      fetchMock.mockResolvedValue(
+        sseResponse(['data: {"type":"message_stop"}\n\n']),
+      );
+
+      await expect(
+        ClaudeSummarizer.summarize(doc, { ...settings, stream: true }),
+      ).rejects.toThrow(
+        new Error("Claude stream ended without message content"),
+      );
+    });
+
+    test("keeps streaming past the timeout duration as long as chunks arrive", async () => {
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"a"}}\n\n',
+            ),
+          );
+          await new Promise((r) => setTimeout(r, 30));
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"b"}}\n\n',
+            ),
+          );
+          await new Promise((r) => setTimeout(r, 30));
+          controller.enqueue(encoder.encode('data: {"type":"message_stop"}\n\n'));
+          controller.close();
+        },
+      });
+      fetchMock.mockResolvedValue(
+        new Response(stream, { headers: { "content-type": "text/event-stream" } }),
+      );
+
+      await expect(
+        ClaudeSummarizer.summarize(doc, {
+          ...settings,
+          timeoutMs: 50,
+          stream: true,
+        }),
+      ).resolves.toBe("ab");
+    });
+
+    test("times out when the stream stalls between chunks", async () => {
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"a"}}\n\n',
+            ),
+          );
+        },
+      });
+      fetchMock.mockResolvedValue(
+        new Response(stream, { headers: { "content-type": "text/event-stream" } }),
+      );
+
+      await expect(
+        ClaudeSummarizer.summarize(doc, {
+          ...settings,
+          timeoutMs: 25,
+          stream: true,
+        }),
+      ).rejects.toThrow(new Error("Claude request timed out after 25ms"));
+    });
+
+    test("aborts when the caller signal aborts mid-stream", async () => {
+      const caller = new AbortController();
+      const reason = new Error("caller aborted");
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"a"}}\n\n',
+            ),
+          );
+        },
+      });
+      fetchMock.mockResolvedValue(
+        new Response(stream, { headers: { "content-type": "text/event-stream" } }),
+      );
+
+      await expect(
+        ClaudeSummarizer.summarize(doc, {
+          ...settings,
+          timeoutMs: 1000,
+          stream: true,
+          onChunk: () => caller.abort(reason),
+          signal: caller.signal,
+        }),
+      ).rejects.toBe(reason);
+    });
+  });
 });

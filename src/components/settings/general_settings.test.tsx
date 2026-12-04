@@ -76,6 +76,27 @@ describe("GeneralSettings input word limit", () => {
   });
 });
 
+describe("GeneralSettings streaming toggle", () => {
+  test("renders the stream response toggle unchecked by default", () => {
+    const html = render();
+
+    expect(html).toContain('id="stream-response"');
+    expect(html).toContain("Stream Response");
+    expect(html).not.toMatch(/<input[^>]*id="stream-response"[^>]*checked=""/);
+  });
+
+  test("reflects enabled stream setting", () => {
+    const html = renderToStaticMarkup(
+      <GeneralSettings
+        settings={{ general: { stream: true } }}
+        dispatch={jest.fn()}
+      />,
+    );
+
+    expect(html).toMatch(/<input[^>]*id="stream-response"[^>]*checked=""/);
+  });
+});
+
 describe("GeneralSettings shortcut row", () => {
   test("shows the Chrome shortcut on macOS", () => {
     setUserAgent(

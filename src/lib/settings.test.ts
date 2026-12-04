@@ -303,4 +303,22 @@ describe("updateSettings", () => {
     });
     expect(set).toHaveBeenCalledWith(updated);
   });
+
+  test("stores shared stream setting under general without losing other fields", async () => {
+    const settings: Settings = {
+      general: { autoSummary: true, timeout: 30 },
+    };
+
+    const updated = await updateSettings(settings, {
+      type: "general/setStream",
+      payload: true,
+    });
+
+    expect(updated.general).toEqual({
+      autoSummary: true,
+      timeout: 30,
+      stream: true,
+    });
+    expect(set).toHaveBeenCalledWith(updated);
+  });
 });

@@ -10,7 +10,10 @@ export interface SummarizerOptions {
   language?: string;
   systemPrompt?: string;
   wordLimit?: number;
+  stream?: boolean;
   timeoutMs: number;
+  onChunk?: (delta: string) => void;
+  signal?: AbortSignal;
 }
 
 export interface Summarizer {

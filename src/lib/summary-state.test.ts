@@ -75,6 +75,50 @@ describe("summaryState", () => {
   test("falls back to loading", () => {
     expect(summaryState(base)).toEqual({ type: "loading" });
   });
+
+  test("returns streaming state when fetching with streamed text", () => {
+    expect(
+      summaryState({
+        ...base,
+        isFetching: true,
+        streamingText: "Partial",
+      }),
+    ).toEqual({ type: "streaming", text: "Partial" });
+  });
+
+  test("switches to streaming text while regenerating over prior summary or error", () => {
+    expect(
+      summaryState({
+        ...base,
+        isFetched: true,
+        isFetching: true,
+        data: { summary: "Old summary" },
+        streamingText: "New chunk",
+      }),
+    ).toEqual({ type: "streaming", text: "New chunk" });
+
+    expect(
+      summaryState({
+        ...base,
+        isFetched: true,
+        isFetching: true,
+        error: new Error("old error"),
+        streamingText: "Recovered chunk",
+      }),
+    ).toEqual({ type: "streaming", text: "Recovered chunk" });
+  });
+
+  test("ignores stale streamingText once fetching completes", () => {
+    expect(
+      summaryState({
+        ...base,
+        isFetched: true,
+        isFetching: false,
+        data: { summary: "Final summary" },
+        streamingText: "Partial",
+      }),
+    ).toEqual({ type: "summary", text: "Final summary" });
+  });
 });
 
 describe("isConfigError", () => {

@@ -45,6 +45,25 @@ const GeneralSettings = ({ settings, dispatch }: SettingsFormProps) => {
           </SettingRow>
 
           <SettingRow
+            label="Stream Response"
+            description="Display summary text incrementally as the provider generates it."
+            htmlFor="stream-response"
+          >
+            <input
+              id="stream-response"
+              type="checkbox"
+              className="toggle toggle-primary"
+              defaultChecked={Boolean(general?.stream)}
+              onChange={(event) =>
+                dispatch({
+                  type: "general/setStream",
+                  payload: event.currentTarget.checked,
+                })
+              }
+            />
+          </SettingRow>
+
+          <SettingRow
             label="Summary Language"
             description="Output language for generated summaries."
             htmlFor="summary-language"

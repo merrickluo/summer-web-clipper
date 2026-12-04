@@ -1,4 +1,8 @@
-import { fetchWithTimeout, readJsonResponse } from "./http";
+import {
+  createInactivityTimeout,
+  fetchWithTimeout,
+  readJsonResponse,
+} from "./http";
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
@@ -74,5 +78,70 @@ describe("fetchWithTimeout", () => {
     await expect(fetchWithTimeout(url, {}, "Test")).rejects.toThrow(
       new TypeError("Failed to fetch"),
     );
+  });
+
+  test("preserves cancellation error when aborted by external signal", async () => {
+    const controller = new AbortController();
+    const cancelReason = new Error("cancelled");
+    fetchMock.mockImplementation(
+      (_input: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () =>
+            reject(init.signal?.reason),
+          );
+        }),
+    );
+
+    const pending = fetchWithTimeout(url, {}, "Test", 1000, controller.signal);
+    controller.abort(cancelReason);
+
+    await expect(pending).rejects.toBe(cancelReason);
+  });
+});
+
+describe("createInactivityTimeout", () => {
+  test("aborts with a timeout error after inactivity", async () => {
+    const inactivity = createInactivityTimeout("Stream", 20);
+    try {
+      await new Promise<void>((resolve) => {
+        inactivity.signal.addEventListener("abort", () => resolve(), {
+          once: true,
+        });
+      });
+
+      expect(inactivity.isTimedOut()).toBe(true);
+      expect(inactivity.signal.reason).toEqual(
+        new Error("Stream request timed out after 20ms"),
+      );
+    } finally {
+      inactivity.clear();
+    }
+  });
+
+  test("resets the deadline on touch", async () => {
+    const inactivity = createInactivityTimeout("Stream", 40);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      inactivity.touch();
+      await new Promise((resolve) => setTimeout(resolve, 25));
+
+      expect(inactivity.signal.aborted).toBe(false);
+      expect(inactivity.isTimedOut()).toBe(false);
+    } finally {
+      inactivity.clear();
+    }
+  });
+
+  test("aborts without marking timeout when the external signal aborts", () => {
+    const external = new AbortController();
+    const reason = new Error("user cancelled");
+    const inactivity = createInactivityTimeout("Stream", 1000, external.signal);
+
+    external.abort(reason);
+
+    expect(inactivity.signal.aborted).toBe(true);
+    expect(inactivity.isTimedOut()).toBe(false);
+    expect(inactivity.signal.reason).toBe(reason);
+    inactivity.clear();
   });
 });
