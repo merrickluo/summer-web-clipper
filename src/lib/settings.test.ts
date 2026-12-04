@@ -162,3 +162,39 @@ describe("loadPublicSettings", () => {
     });
   });
 });
+
+describe("updateSettings", () => {
+  const set = jest.fn();
+
+  beforeEach(() => {
+    set.mockReset();
+    (globalThis as any).chrome = { storage: { local: { set } } };
+  });
+
+  afterEach(() => {
+    delete (globalThis as any).chrome;
+  });
+
+  test("merges Joplin exporter settings without touching other exporters", async () => {
+    const settings: Settings = {
+      exporters: {
+        joplin: { port: 41184, token: "old" },
+        orgmode: { template: "keep" },
+      },
+    };
+
+    const updated = await updateSettings(settings, {
+      type: "exporters/joplin/update",
+      payload: { token: "new", notebookId: "nb1", template: "{url}" },
+    });
+
+    expect(updated.exporters?.joplin).toEqual({
+      port: 41184,
+      token: "new",
+      notebookId: "nb1",
+      template: "{url}",
+    });
+    expect(updated.exporters?.orgmode).toEqual({ template: "keep" });
+    expect(set).toHaveBeenCalledWith(updated);
+  });
+});
